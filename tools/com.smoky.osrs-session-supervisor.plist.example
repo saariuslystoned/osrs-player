@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LaunchAgent template for OSRS Session Supervisor on a macOS worker host.
+  Copy to ~/Library/LaunchAgents/com.smoky.osrs-session-supervisor.plist
+  and load via `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.smoky.osrs-session-supervisor.plist`.
+  Never stops or manages combat_guard.py (which stays 24/7 independent).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.smoky.osrs-session-supervisor</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/python3</string>
+    <string>-u</string>
+    <string>$OSRS_PLAYER_ROOT/tools/session_supervisor.py</string>
+    <string>--state-path</string>
+    <string>$OSRS_STATE_DIR/schedule_state.json</string>
+    <string>--lock-path</string>
+    <string>/tmp/osrs-session-supervisor.lock</string>
+    <string>--checkpoint-path</string>
+    <string>$OSRS_PLAYER_ROOT/CHECKPOINT.md</string>
+    <string>--poll-s</string>
+    <string>2.0</string>
+    <string>--auto-recover-outages</string>
+    <string>--player-cmd</string>
+    <string>$OSRS_PLAYER_ROOT/tools/launch_roadmap_chunk.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>$OSRS_PLAYER_ROOT</string>
+
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/osrs-session-supervisor.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/tmp/osrs-session-supervisor.err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Start the workspace's Pi player with one activity and a bounded task."""
+import argparse
+from datetime import datetime, timezone
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+from typing import Any, Callable
+
+ROTATE_EXIT_CODE = 75
+DEFAULT_AUTO_COMPACT_TURN = 115
+DEFAULT_HARD_ROTATE_TURN = 125
+DEFAULT_MAX_ROTATIONS = 20
+
+ROUTINE_ACTIVITIES = (
+    'ge-shopping',
+    'shopping',
+    'prayer',
+    'skilling',
+    'farming',
+    'birdhouse',
+    'bank',
+    'movement',
+    'travel',
+    'slayer',
+    'nmz',
+    'combat-grind',
+)
+QUEST_ACTIVITIES = ('play', 'quest', 'boss', 'interaction')
+ALL_ACTIVITIES = QUEST_ACTIVITIES + ROUTINE_ACTIVITIES
+ROUTINE_SET = frozenset(ROUTINE_ACTIVITIES)
+
+
+def resolve_launch_profile(
+    activity: str,
+    *,
+    cli_model: str | None = None,
+    cli_thinking: str | None = None,
+    cli_service_tier: str | None = None,
+    env: dict[str, str] | None = None,
+) -> dict[str, str | None]:
+    """Resolve HYBRID_A defaults with explicit CLI flags > env vars > activity routing."""
+    env_map = os.environ if env is None else env
+    if activity in ROUTINE_SET:
+        def_model, def_thinking, def_tier = 'openai-codex/gpt-6-luna', 'low', 'standard'
+    else:
+        def_model, def_thinking, def_tier = 'openai-codex/gpt-6.1-sol', 'medium', 'fast'
+
+    model = cli_model or env_map.get('OSRS_PI_MODEL') or def_model
+    thinking = cli_thinking or env_map.get('OSRS_PI_THINKING') or def_thinking
+    raw_tier = (cli_service_tier or env_map.get('OSRS_PI_SERVICE_TIER') or def_tier).strip().lower()
+    if raw_tier in ('standard', 'default', 'none'):
+        service_tier = 'standard'
+        omp_service_tier = None
+    elif raw_tier in ('fast', 'priority'):
+        service_tier = raw_tier
+        omp_service_tier = 'priority'
+    else:
+        service_tier = raw_tier
+        omp_service_tier = raw_tier
+    return {
+        'model': model,
+        'thinking': thinking,
+        'service_tier': service_tier,
+        'omp_service_tier': omp_service_tier,
+    }
+
+
+def build_command(
+    root: Path,
+    runs: Path,
+    *,
+    activity: str,
+    task: str,
+    prompt: str,
+    goal_mode: bool,
+    check_mode: bool,
+    is_tty: bool,
+    profile: dict[str, str | None],
+    env: dict[str, str] | None = None,
+) -> list[str]:
+    env_map = os.environ if env is None else env
+    model = str(profile['model'])
+    thinking = str(profile['thinking'])
+    omp_tier = profile['omp_service_tier']
+    if goal_mode:
+        session_dir = (env_map.get('OSRS_OMP_SESSION_DIR') or '').strip() or str(runs / 'omp-sessions')
+        cmd = [
+            str(Path.home() / '.local/bin/omp'),
+            '--config', str(root / 'tools/omp-player.yml'),
+            '--model', model,
+            '--thinking', thinking,
+        ]
+        if omp_tier:
+            cmd.extend(['--service-tier', omp_tier])
+        cmd.extend([
+            '--no-lsp', '--no-extensions', '--no-rules', '--no-context-files', '--no-skills',
+            '--trusted-extension', str(root / 'tools/pi-player.ts'),
+            '--tools', 'game_call,game_image',
+            '--system-prompt', prompt,
+            '--session-dir', session_dir,
+            '--goal', task,
+        ])
+        return cmd
+
+    cmd = [
+        'pi', '--offline', '--no-context-files', '--no-skills', '--no-extensions',
+        '--no-mcp', '--no-builtin-tools', '--no-prompt-templates', '--no-approve',
+        '--model', model, '--thinking', thinking,
+        '--system-prompt', prompt,
+        '-e', str(root / 'tools/pi-player.ts'),
+        '--session-dir', str(runs / 'sessions'),
+    ]
+    if check_mode or not is_tty:
+        cmd.append('-p')
+    cmd.append(task)
+    return cmd
+
+
+def resolve_compaction_config(
+    *,
+    cli_auto_compact_turn: int | None = None,
+    cli_max_turns: int | None = None,
+    auto_rotate: bool = False,
+    max_rotations: int = DEFAULT_MAX_ROTATIONS,
+    env: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Resolve compaction and hard-rotation turn thresholds (CLI > env > safe defaults)."""
+    env_map = os.environ if env is None else env
+
+    def _parse_int(val: Any, fallback: int) -> int:
+        try:
+            n = int(val)
+            return n if n >= 0 else fallback
+        except (TypeError, ValueError):
+            return fallback
+
+    if cli_max_turns is not None:
+        hard_rotate_turn = max(0, int(cli_max_turns))
+    elif env_map.get('OSRS_PI_HARD_ROTATE_TURN') is not None:
+        hard_rotate_turn = _parse_int(env_map.get('OSRS_PI_HARD_ROTATE_TURN'), DEFAULT_HARD_ROTATE_TURN if auto_rotate else 0)
+    else:
+        hard_rotate_turn = DEFAULT_HARD_ROTATE_TURN if auto_rotate else 0
+
+    if cli_auto_compact_turn is not None:
+        auto_compact_turn = max(0, int(cli_auto_compact_turn))
+    elif env_map.get('OSRS_PI_AUTO_COMPACT_TURN') is not None:
+        auto_compact_turn = _parse_int(env_map.get('OSRS_PI_AUTO_COMPACT_TURN'), DEFAULT_AUTO_COMPACT_TURN)
+    else:
+        auto_compact_turn = DEFAULT_AUTO_COMPACT_TURN
+        if hard_rotate_turn > 0 and hard_rotate_turn <= auto_compact_turn:
+            auto_compact_turn = max(1, hard_rotate_turn - 10)
+
+    warn_turn = _parse_int(env_map.get('OSRS_PI_COMPACT_WARN_TURN'), 100)
+    if auto_compact_turn > 0 and warn_turn >= auto_compact_turn:
+        warn_turn = max(1, auto_compact_turn - 15)
+    urgent_turn = _parse_int(env_map.get('OSRS_PI_COMPACT_URGENT_TURN'), 120)
+    if hard_rotate_turn > 0 and urgent_turn > hard_rotate_turn:
+        urgent_turn = hard_rotate_turn
+
+    return {
+        'warn_turn': warn_turn,
+        'auto_compact_turn': auto_compact_turn,
+        'urgent_turn': urgent_turn,
+        'hard_rotate_turn': hard_rotate_turn,
+        'auto_rotate': bool(auto_rotate),
+        'max_rotations': max(0, int(max_rotations)),
+    }
+
+
+def run_with_auto_rotate(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    marker_path: Path,
+    auto_rotate: bool,
+    max_rotations: int = DEFAULT_MAX_ROTATIONS,
+    runner: Callable[..., int] = subprocess.call,
+    status_cb: Callable[[str], None] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Run omp/pi once or in a bounded auto-rotation loop when the turn cap triggers."""
+    rotations = 0
+    last_code = 0
+    rotated_last = False
+    while True:
+        try:
+            if marker_path.exists():
+                marker_path.unlink()
+        except OSError:
+            pass
+        run_env = dict(env, OSRS_PI_ROTATE_MARKER=str(marker_path))
+        if status_cb is not None:
+            status_cb('running')
+        last_code = int(runner(cmd, cwd=cwd, env=run_env))
+        marker_hit = marker_path.is_file()
+        rotated_last = (last_code == ROTATE_EXIT_CODE) or marker_hit
+        if marker_hit:
+            try:
+                marker_path.unlink()
+            except OSError:
+                pass
+        if not (auto_rotate and rotated_last):
+            break
+        if rotations >= max(0, int(max_rotations)):
+            break
+        rotations += 1
+        if status_cb is not None:
+            status_cb('rotating')
+        sleep_fn(1.5)
+    return {
+        'exit_code': 0 if (auto_rotate and rotated_last) else last_code,
+        'raw_exit_code': last_code,
+        'rotations': rotations,
+        'rotated_last': rotated_last,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    root = Path(__file__).resolve().parent
+    runs = Path.home() / 'Developer/_machine-runs/osrs-pi-player'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('activity', choices=ALL_ACTIVITIES)
+    parser.add_argument('task', nargs='?')
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--goal', action='store_true', help='Run an interactive oh-my-pi goal')
+    parser.add_argument('--model', default=None, help='Model id override (or OSRS_PI_MODEL env)')
+    parser.add_argument('--thinking', default=None, help='Thinking tier override (or OSRS_PI_THINKING env)')
+    parser.add_argument(
+        '--service-tier',
+        choices=['standard', 'fast', 'ultrafast', 'priority', 'default', 'none'],
+        default=None,
+        help='Service tier override (or OSRS_PI_SERVICE_TIER env)',
+    )
+    parser.add_argument(
+        '--auto-compact-turn',
+        type=int,
+        default=None,
+        help='Trigger programmatic omp ctx.compact() at this turn count (default: 115; 0 disables)',
+    )
+    parser.add_argument(
+        '--max-turns',
+        type=int,
+        default=None,
+        help='Hard session turn cap before clean shutdown/rotation (default: 125 with --auto-rotate, else 0)',
+    )
+    parser.add_argument(
+        '--auto-rotate',
+        action='store_true',
+        help='Automatically respawn a fresh low-cost session reading CHECKPOINT.md when --max-turns triggers',
+    )
+    parser.add_argument(
+        '--max-rotations',
+        type=int,
+        default=DEFAULT_MAX_ROTATIONS,
+        help='Maximum automatic session rotations before exiting cleanly (default: 20)',
+    )
+    parser.add_argument('--dry-run', action='store_true', help='Print resolved command/profile JSON and exit')
+    args = parser.parse_args(argv)
+    if not args.check and not args.task:
+        parser.error('Supply the gameplay task for this handoff')
+    if args.goal and not args.dry_run and (args.check or not sys.stdin.isatty()):
+        parser.error('OMP goal mode needs an interactive player terminal')
+
+    profile = resolve_launch_profile(
+        args.activity,
+        cli_model=args.model,
+        cli_thinking=args.thinking,
+        cli_service_tier=args.service_tier,
+    )
+    compaction = resolve_compaction_config(
+        cli_auto_compact_turn=args.auto_compact_turn,
+        cli_max_turns=args.max_turns,
+        auto_rotate=args.auto_rotate,
+        max_rotations=args.max_rotations,
+    )
+    unified_skill = root / '.agents/skills/osrs-play/SKILL.md'
+    skill = unified_skill if unified_skill.is_file() else root / '.agents/skills' / ('osrs-' + args.activity) / 'SKILL.md'
+    prompt = (
+        (root / 'AGENTS.md').read_text()
+        + '\n'
+        + skill.read_text()
+        + '\nUse game_call to operate the named workspace tools. Each args element is one argument. '
+        'Use game_image for a single unresolved visual question. For a handoff, game_call(source=handoff,args=[]) '
+        'returns the current checkpoint, shopping list and roadmap index. For a route, training, gear or unlock '
+        'decision, read the relevant section with game_call(source=roadmap,args=["section number"]).'
+    )
+    task = (
+        'Use game_call with source rs and args ["ge","status"] once. Report world, carried GP and open commitments.'
+        if args.check else str(args.task)
+    )
+    cmd = build_command(
+        root,
+        runs,
+        activity=args.activity,
+        task=task,
+        prompt=prompt,
+        goal_mode=args.goal,
+        check_mode=args.check,
+        is_tty=sys.stdin.isatty(),
+        profile=profile,
+    )
+    if args.dry_run:
+        print(json.dumps({
+            'status': 'dry_run',
+            'activity': args.activity,
+            'harness': 'omp' if args.goal else 'pi',
+            **profile,
+            **compaction,
+            'cmd': [c if not c.startswith('# OSRS') else '<system-prompt>' for c in cmd],
+        }, indent=2))
+        return 0
+
+    runs.mkdir(parents=True, exist_ok=True)
+    lock = (runs / 'owner.lock').open('a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit('A Pi player already owns this workspace.')
+
+    def status(state: str) -> None:
+        data = dict(
+            state=state,
+            activity=args.activity,
+            pid=os.getpid(),
+            mode='verify' if args.check else 'play',
+            harness='omp' if args.goal else 'pi',
+            model=profile['model'],
+            thinking=profile['thinking'],
+            service_tier=profile['service_tier'],
+            auto_compact_turn=compaction['auto_compact_turn'],
+            hard_rotate_turn=compaction['hard_rotate_turn'],
+            auto_rotate=compaction['auto_rotate'],
+            updated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        stage = runs / 'status.tmp'
+        stage.write_text(json.dumps(data))
+        stage.replace(runs / 'status.json')
+
+    resolved_omp_session_dir = (os.environ.get('OSRS_OMP_SESSION_DIR') or '').strip() or str(runs / 'omp-sessions')
+    env = dict(
+        os.environ,
+        OSRS_PI_CHECK='1' if args.check else '0',
+        OSRS_PLAYER_ROOT=str(root),
+        OSRS_TERMINAL_BIN=str(Path.home() / 'osrs-terminal/bin/osrs-term'),
+        OSRS_OMP_PLAYER='1' if args.goal else '0',
+        OSRS_OMP_SESSION_DIR=resolved_omp_session_dir,
+        OSRS_PI_MODEL=str(profile['model']),
+        OSRS_PI_THINKING=str(profile['thinking']),
+        OSRS_PI_SERVICE_TIER=str(profile['service_tier']),
+        OSRS_PI_COMPACT_WARN_TURN=str(compaction['warn_turn']),
+        OSRS_PI_AUTO_COMPACT_TURN=str(compaction['auto_compact_turn']),
+        OSRS_PI_COMPACT_URGENT_TURN=str(compaction['urgent_turn']),
+        OSRS_PI_HARD_ROTATE_TURN=str(compaction['hard_rotate_turn']),
+    )
+    if os.environ.get('OSRS_WORKER_TOKEN'):
+        env['OSRS_WORKER_TOKEN'] = str(os.environ['OSRS_WORKER_TOKEN'])
+    if os.environ.get('OSRS_SCHEDULE_STATE_PATH'):
+        env['OSRS_SCHEDULE_STATE_PATH'] = str(os.environ['OSRS_SCHEDULE_STATE_PATH'])
+    marker_path = runs / f'rotate-{os.getpid()}.json'
+    try:
+        outcome = run_with_auto_rotate(
+            cmd,
+            cwd=root,
+            env=env,
+            marker_path=marker_path,
+            auto_rotate=compaction['auto_rotate'],
+            max_rotations=compaction['max_rotations'],
+            status_cb=status,
+        )
+    finally:
+        status('stopped')
+    return int(outcome['exit_code'])
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

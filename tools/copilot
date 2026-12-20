@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""Clean-room read-only OSRS Copilot MCP server & CLI (freerunescape).
+
+Provides:
+  - best_flips(budget_gp, min_volume_1h, max_results): OSRS Wiki Prices GE flip analyzer
+    with exact 2% GE tax (capped at 5,000,000 gp; items < 50 gp and Old School Bonds exempt),
+    4-hour buy-limit capital cap, ROI %, and 1h volume velocity.
+  - sim_dps(attack_lvl, strength_lvl, equip_atk, equip_str, attack_speed_ticks,
+            npc_def_lvl, npc_def_bonus, npc_hp): exact OSRS melee DPS, hit chance, max hit,
+    and mean time-to-kill.
+  - player_hiscores(rsn): official OSRS Hiscores JSON (index_lite.json) parser returning
+    all 25 skills (incl. Sailing) and 92 activities.
+
+Supports both:
+  - Offline deterministic fixture mode (`mock_mode=True` / `--mock`)
+  - Cookie-free public API mode (`mock_mode=False`)
+  - CLI mode (`flips`, `dps`, `hiscores`, `--smoke`)
+  - MCP JSON-RPC 2.0 stdio server mode (`--mcp`, newline-delimited & Content-Length framing)
+
+Strictly read-only. Zero credentials, zero cookies, zero game input automation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+USER_AGENT = "freerunescape-osrs-copilot/0.1 (clean-room read-only market copilot; https://github.com/saariuslystoned/osrs-player)"
+
+WIKI_PRICES_BASE = "https://prices.runescape.wiki/api/v1/osrs"
+HISCORES_JSON_URL = "https://secure.runescape.com/m=hiscore_oldschool/index_lite.json"
+
+GE_TAX_RATE_NUM = 2
+GE_TAX_RATE_DEN = 100
+GE_TAX_MIN_PRICE = 50
+GE_TAX_CAP_GP = 5_000_000
+# Old School Bond (untradeable/tradeable) and classic GE tax-exempt low-value / bond IDs
+GE_TAX_EXEMPT_ITEM_IDS = frozenset({13190, 13192})
+
+OSRS_TICK_SECONDS = 0.6
+
+STANCE_BONUSES: dict[str, tuple[int, int]] = {
+    "aggressive": (0, 3),
+    "accurate": (3, 0),
+    "controlled": (1, 1),
+    "defensive": (0, 0),
+}
+
+# ---------------------------------------------------------------------------
+# Offline deterministic fixtures (mock_mode=True)
+# ---------------------------------------------------------------------------
+
+MOCK_MAPPING: list[dict[str, Any]] = [
+    {"id": 4151, "name": "Abyssal whip", "members": True, "limit": 70, "value": 120001, "highalch": 72000},
+    {"id": 11802, "name": "Armadyl godsword", "members": True, "limit": 8, "value": 1250000, "highalch": 750000},
+    {"id": 20997, "name": "Twisted bow", "members": True, "limit": 8, "value": 4000000, "highalch": 2400000},
+    {"id": 13190, "name": "Old school bond", "members": False, "limit": 100, "value": 1, "highalch": 0},
+    {"id": 556, "name": "Air rune", "members": False, "limit": 25000, "value": 4, "highalch": 2},
+    {"id": 565, "name": "Blood rune", "members": True, "limit": 25000, "value": 400, "highalch": 240},
+    {"id": 2, "name": "Cannonball", "members": True, "limit": 11000, "value": 5, "highalch": 3},
+    {"id": 11832, "name": "Bandos chestplate", "members": True, "limit": 8, "value": 290000, "highalch": 174000},
+]
+
+MOCK_LATEST: dict[str, Any] = {
+    "data": {
+        "4151": {"high": 1_650_000, "highTime": 1764200000, "low": 1_580_000, "lowTime": 1764199980},
+        "11802": {"high": 11_400_000, "highTime": 1764200000, "low": 10_900_000, "lowTime": 1764199950},
+        "20997": {"high": 1_620_000_000, "highTime": 1764200000, "low": 1_605_000_000, "lowTime": 1764199900},
+        "13190": {"high": 14_200_000, "highTime": 1764200000, "low": 13_950_000, "lowTime": 1764199990},
+        "556": {"high": 6, "highTime": 1764200000, "low": 5, "lowTime": 1764199990},
+        "565": {"high": 225, "highTime": 1764200000, "low": 212, "lowTime": 1764199990},
+        "2": {"high": 195, "highTime": 1764200000, "low": 184, "lowTime": 1764199990},
+        "11832": {"high": 29_500_000, "highTime": 1764200000, "low": 28_600_000, "lowTime": 1764199980},
+    }
+}
+
+MOCK_5M: dict[str, Any] = {
+    "data": {
+        "4151": {"avgHighPrice": 1_648_000, "highPriceVolume": 18, "avgLowPrice": 1_582_000, "lowPriceVolume": 16},
+        "11802": {"avgHighPrice": 11_380_000, "highPriceVolume": 5, "avgLowPrice": 10_920_000, "lowPriceVolume": 4},
+        "20997": {"avgHighPrice": 1_619_000_000, "highPriceVolume": 2, "avgLowPrice": 1_606_000_000, "lowPriceVolume": 1},
+        "13190": {"avgHighPrice": 14_190_000, "highPriceVolume": 45, "avgLowPrice": 13_960_000, "lowPriceVolume": 42},
+        "556": {"avgHighPrice": 6, "highPriceVolume": 450000, "avgLowPrice": 5, "lowPriceVolume": 410000},
+        "565": {"avgHighPrice": 224, "highPriceVolume": 120000, "avgLowPrice": 213, "lowPriceVolume": 115000},
+        "2": {"avgHighPrice": 194, "highPriceVolume": 95000, "avgLowPrice": 185, "lowPriceVolume": 88000},
+        "11832": {"avgHighPrice": 29_450_000, "highPriceVolume": 6, "avgLowPrice": 28_650_000, "lowPriceVolume": 5},
+    }
+}
+
+MOCK_1H: dict[str, Any] = {
+    "data": {
+        "4151": {"avgHighPrice": 1_645_000, "highPriceVolume": 210, "avgLowPrice": 1_585_000, "lowPriceVolume": 195},
+        "11802": {"avgHighPrice": 11_350_000, "highPriceVolume": 42, "avgLowPrice": 10_910_000, "lowPriceVolume": 38},
+        "20997": {"avgHighPrice": 1_618_000_000, "highPriceVolume": 12, "avgLowPrice": 1_606_000_000, "lowPriceVolume": 10},
+        "13190": {"avgHighPrice": 14_180_000, "highPriceVolume": 520, "avgLowPrice": 13_970_000, "lowPriceVolume": 480},
+        "556": {"avgHighPrice": 6, "highPriceVolume": 5_200_000, "avgLowPrice": 5, "lowPriceVolume": 4_900_000},
+        "565": {"avgHighPrice": 224, "highPriceVolume": 1_400_000, "avgLowPrice": 213, "lowPriceVolume": 1_350_000},
+        "2": {"avgHighPrice": 194, "highPriceVolume": 1_100_000, "avgLowPrice": 185, "lowPriceVolume": 1_050_000},
+        "11832": {"avgHighPrice": 29_480_000, "highPriceVolume": 65, "avgLowPrice": 28_620_000, "lowPriceVolume": 58},
+    }
+}
+
+_OSRS_SKILL_NAMES = [
+    "Overall",
+    "Attack",
+    "Defence",
+    "Strength",
+    "Hitpoints",
+    "Ranged",
+    "Prayer",
+    "Magic",
+    "Cooking",
+    "Woodcutting",
+    "Fletching",
+    "Fishing",
+    "Firemaking",
+    "Crafting",
+    "Smithing",
+    "Mining",
+    "Herblore",
+    "Agility",
+    "Thieving",
+    "Slayer",
+    "Farming",
+    "Runecraft",
+    "Hunter",
+    "Construction",
+    "Sailing",
+]
+
+
+def _build_mock_hiscores() -> dict[str, Any]:
+    skills = [
+        {"id": 0, "name": "Overall", "rank": 42000, "level": 2050, "xp": 185_432_100},
+        *[
+            {"id": idx, "name": name, "rank": 10000 + idx * 500, "level": 80 + (idx % 20), "xp": 2_000_000 + idx * 250_000}
+            for idx, name in enumerate(_OSRS_SKILL_NAMES[1:], start=1)
+        ],
+    ]
+    activities = [
+        {
+            "id": idx,
+            "name": f"Activity {idx + 1}" if idx >= 4 else ["League Points", "Clue Scrolls (all)", "Barrows Chests", "Zulrah"][idx],
+            "rank": 5000 + idx * 100 if idx < 10 else -1,
+            "score": 150 - idx * 10 if idx < 10 else -1,
+        }
+        for idx in range(92)
+    ]
+    return {"skills": skills, "activities": activities}
+
+
+MOCK_HISCORES = _build_mock_hiscores()
+
+
+# ---------------------------------------------------------------------------
+# HTTP helper (cookie-free, descriptive User-Agent)
+# ---------------------------------------------------------------------------
+
+
+def _http_get_json(url: str, *, timeout: float = 15.0) -> Any:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw)
+
+
+# ---------------------------------------------------------------------------
+# Core clean-room functions
+# ---------------------------------------------------------------------------
+
+
+def compute_ge_tax(sell_price: int, *, item_id: int | None = None, item_name: str = "") -> int:
+    """Exact OSRS Grand Exchange convenience tax.
+
+    Rules:
+      - 2% floor integer tax: (sell_price * 2) // 100
+      - Capped at 5,000,000 gp per item
+      - Tax-exempt if sell_price < 50 gp or item is an Old School Bond (IDs 13190/13192)
+    """
+    if sell_price < GE_TAX_MIN_PRICE:
+        return 0
+    if item_id in GE_TAX_EXEMPT_ITEM_IDS or "old school bond" in item_name.lower():
+        return 0
+    raw_tax = (sell_price * GE_TAX_RATE_NUM) // GE_TAX_RATE_DEN
+    return min(raw_tax, GE_TAX_CAP_GP)
+
+
+def best_flips(
+    budget_gp: int = 10_000_000,
+    min_volume_1h: int = 100,
+    max_results: int = 10,
+    *,
+    mock_mode: bool = False,
+) -> dict[str, Any]:
+    """Rank profitable OSRS Grand Exchange flips under budget & 4-hour buy-limit caps."""
+    if budget_gp <= 0:
+        raise ValueError("budget_gp must be positive")
+    if min_volume_1h < 0:
+        raise ValueError("min_volume_1h must be non-negative")
+    if max_results <= 0:
+        raise ValueError("max_results must be positive")
+
+    if mock_mode:
+        mapping_list = MOCK_MAPPING
+        latest_data = MOCK_LATEST["data"]
+        m5_data = MOCK_5M["data"]
+        h1_data = MOCK_1H["data"]
+    else:
+        mapping_list = _http_get_json(f"{WIKI_PRICES_BASE}/mapping")
+        latest_data = _http_get_json(f"{WIKI_PRICES_BASE}/latest").get("data", {})
+        m5_data = _http_get_json(f"{WIKI_PRICES_BASE}/5m").get("data", {})
+        h1_data = _http_get_json(f"{WIKI_PRICES_BASE}/1h").get("data", {})
+
+    candidates: list[dict[str, Any]] = []
+    for item in mapping_list:
+        item_id = int(item["id"])
+        sid = str(item_id)
+        latest = latest_data.get(sid)
+        if not latest:
+            continue
+        high = latest.get("high")
+        low = latest.get("low")
+        if not isinstance(high, int) or not isinstance(low, int) or low <= 0 or high <= low:
+            continue
+
+        h1 = h1_data.get(sid) or {}
+        vol_1h = int(h1.get("highPriceVolume") or 0) + int(h1.get("lowPriceVolume") or 0)
+        if vol_1h < min_volume_1h:
+            continue
+
+        m5 = m5_data.get(sid) or {}
+        vol_5m = int(m5.get("highPriceVolume") or 0) + int(m5.get("lowPriceVolume") or 0)
+
+        name = str(item.get("name", f"Item {item_id}"))
+        buy_limit = int(item.get("limit") or 0)
+
+        tax = compute_ge_tax(high, item_id=item_id, item_name=name)
+        net_margin = high - low - tax
+        if net_margin <= 0:
+            continue
+
+        max_qty_budget = budget_gp // low
+        if max_qty_budget <= 0:
+            continue
+        max_qty = min(max_qty_budget, buy_limit) if buy_limit > 0 else max_qty_budget
+        if max_qty <= 0:
+            continue
+
+        capital_used = low * max_qty
+        est_profit_cycle = net_margin * max_qty
+        roi_pct = round((net_margin / low) * 100.0, 3)
+
+        candidates.append(
+            {
+                "id": item_id,
+                "name": name,
+                "members": bool(item.get("members", False)),
+                "buy_price": low,
+                "sell_price": high,
+                "ge_tax": tax,
+                "net_margin_gp": net_margin,
+                "roi_pct": roi_pct,
+                "buy_limit_4h": buy_limit,
+                "max_qty_for_budget": max_qty,
+                "capital_required_gp": capital_used,
+                "est_profit_4h_limit_gp": est_profit_cycle,
+                "volume_5m": vol_5m,
+                "volume_1h": vol_1h,
+                "avg_high_1h": h1.get("avgHighPrice"),
+                "avg_low_1h": h1.get("avgLowPrice"),
+            }
+        )
+
+    candidates.sort(
+        key=lambda r: (r["est_profit_4h_limit_gp"], r["roi_pct"], r["volume_1h"]),
+        reverse=True,
+    )
+
+    return {
+        "source": "mock_fixture" if mock_mode else WIKI_PRICES_BASE,
+        "mock_mode": mock_mode,
+        "budget_gp": budget_gp,
+        "min_volume_1h": min_volume_1h,
+        "ge_tax_policy": {
+            "rate_pct": 2.0,
+            "cap_gp": GE_TAX_CAP_GP,
+            "exempt_below_gp": GE_TAX_MIN_PRICE,
+            "exempt_item_ids": sorted(GE_TAX_EXEMPT_ITEM_IDS),
+        },
+        "total_matching_items": len(candidates),
+        "flips": candidates[:max_results],
+    }
+
+
+def sim_dps(
+    attack_lvl: int,
+    strength_lvl: int,
+    equip_atk: int,
+    equip_str: int,
+    attack_speed_ticks: int,
+    npc_def_lvl: int,
+    npc_def_bonus: int,
+    npc_hp: int,
+    *,
+    stance: str = "aggressive",
+) -> dict[str, Any]:
+    """Exact clean-room OSRS melee DPS, hit chance, max hit, and mean TTK calculator."""
+    if attack_speed_ticks <= 0:
+        raise ValueError("attack_speed_ticks must be positive")
+    if npc_hp <= 0:
+        raise ValueError("npc_hp must be positive")
+    stance_key = stance.lower()
+    if stance_key not in STANCE_BONUSES:
+        raise ValueError(f"unsupported stance '{stance}'; expected one of {sorted(STANCE_BONUSES)}")
+
+    stance_atk, stance_str = STANCE_BONUSES[stance_key]
+    effective_atk = int(attack_lvl) + stance_atk + 8
+    effective_str = int(strength_lvl) + stance_str + 8
+
+    attack_roll = effective_atk * (int(equip_atk) + 64)
+    defence_roll = (int(npc_def_lvl) + 9) * (int(npc_def_bonus) + 64)
+
+    max_hit = max(0, (effective_str * (int(equip_str) + 64) + 320) // 640)
+
+    if attack_roll > defence_roll:
+        hit_chance = 1.0 - (defence_roll + 2) / (2.0 * (attack_roll + 1))
+    else:
+        hit_chance = attack_roll / (2.0 * (defence_roll + 1))
+    hit_chance = max(0.0, min(1.0, hit_chance))
+
+    avg_hit = hit_chance * (max_hit / 2.0)
+    attack_interval_sec = attack_speed_ticks * OSRS_TICK_SECONDS
+    dps = avg_hit / attack_interval_sec
+
+    if avg_hit > 0:
+        mean_attacks_to_kill = npc_hp / avg_hit
+        mean_ttk_ticks = mean_attacks_to_kill * attack_speed_ticks
+        mean_ttk_sec = mean_attacks_to_kill * attack_interval_sec
+    else:
+        mean_attacks_to_kill = math.inf
+        mean_ttk_ticks = math.inf
+        mean_ttk_sec = math.inf
+
+    return {
+        "stance": stance_key,
+        "effective_attack": effective_atk,
+        "effective_strength": effective_str,
+        "attack_roll": attack_roll,
+        "defence_roll": defence_roll,
+        "max_hit": max_hit,
+        "hit_chance": round(hit_chance, 6),
+        "avg_hit": round(avg_hit, 6),
+        "attack_speed_ticks": attack_speed_ticks,
+        "attack_interval_sec": round(attack_interval_sec, 3),
+        "dps": round(dps, 6),
+        "npc_hp": npc_hp,
+        "mean_attacks_to_kill": None if math.isinf(mean_attacks_to_kill) else round(mean_attacks_to_kill, 4),
+        "mean_ttk_ticks": None if math.isinf(mean_ttk_ticks) else round(mean_ttk_ticks, 4),
+        "mean_ttk_sec": None if math.isinf(mean_ttk_sec) else round(mean_ttk_sec, 4),
+    }
+
+
+def player_hiscores(rsn: str, *, mock_mode: bool = False) -> dict[str, Any]:
+    """Fetch and parse official OSRS Hiscores JSON (`index_lite.json`)."""
+    cleaned = rsn.strip()
+    if not cleaned:
+        raise ValueError("rsn must be non-empty")
+
+    if mock_mode:
+        raw = MOCK_HISCORES
+    else:
+        url = f"{HISCORES_JSON_URL}?player={urllib.parse.quote(cleaned)}"
+        raw = _http_get_json(url)
+
+    skills = [
+        {
+            "id": int(s["id"]),
+            "name": str(s["name"]),
+            "rank": int(s["rank"]),
+            "level": int(s["level"]),
+            "xp": int(s["xp"]),
+        }
+        for s in raw.get("skills", [])
+    ]
+    activities = [
+        {
+            "id": int(a["id"]),
+            "name": str(a["name"]),
+            "rank": int(a["rank"]),
+            "score": int(a["score"]),
+        }
+        for a in raw.get("activities", [])
+    ]
+
+    overall = next((s for s in skills if s["name"] == "Overall"), None)
+    ranked_activities = [a for a in activities if a["score"] > 0]
+
+    return {
+        "rsn": cleaned,
+        "source": "mock_fixture" if mock_mode else HISCORES_JSON_URL,
+        "mock_mode": mock_mode,
+        "skill_count": len(skills),
+        "activity_count": len(activities),
+        "overall": overall,
+        "skills": skills,
+        "activities": activities,
+        "ranked_activity_count": len(ranked_activities),
+    }
+
+
+# ---------------------------------------------------------------------------
+# MCP JSON-RPC 2.0 stdio server
+# ---------------------------------------------------------------------------
+
+MCP_TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "best_flips",
+        "description": "Find profitable OSRS Grand Exchange flips using OSRS Wiki Real-Time Prices with exact 2% GE tax (capped at 5M gp; <50 gp and bonds exempt), 4h buy-limit cap, ROI %, and 1h volume.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "budget_gp": {"type": "integer", "minimum": 1, "default": 10000000},
+                "min_volume_1h": {"type": "integer", "minimum": 0, "default": 100},
+                "max_results": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+                "mock_mode": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "sim_dps",
+        "description": "Calculate exact clean-room OSRS melee DPS, hit chance, max hit, and mean time-to-kill.",
+        "inputSchema": {
+            "type": "object",
+            "required": [
+                "attack_lvl",
+                "strength_lvl",
+                "equip_atk",
+                "equip_str",
+                "attack_speed_ticks",
+                "npc_def_lvl",
+                "npc_def_bonus",
+                "npc_hp",
+            ],
+            "properties": {
+                "attack_lvl": {"type": "integer", "minimum": 1},
+                "strength_lvl": {"type": "integer", "minimum": 1},
+                "equip_atk": {"type": "integer"},
+                "equip_str": {"type": "integer"},
+                "attack_speed_ticks": {"type": "integer", "minimum": 1},
+                "npc_def_lvl": {"type": "integer", "minimum": 0},
+                "npc_def_bonus": {"type": "integer"},
+                "npc_hp": {"type": "integer", "minimum": 1},
+                "stance": {"type": "string", "enum": ["aggressive", "accurate", "controlled", "defensive"], "default": "aggressive"},
+            },
+        },
+    },
+    {
+        "name": "player_hiscores",
+        "description": "Fetch and parse official OSRS Hiscores JSON (all 25 skills including Sailing + 92 activities) for a public RuneScape display name.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["rsn"],
+            "properties": {
+                "rsn": {"type": "string", "minLength": 1},
+                "mock_mode": {"type": "boolean", "default": False},
+            },
+        },
+    },
+]
+
+
+def handle_mcp_request(msg: dict[str, Any], *, default_mock_mode: bool = False) -> dict[str, Any] | None:
+    """Process one JSON-RPC 2.0 MCP message and return a response dict (or None for notifications)."""
+    method = msg.get("method")
+    req_id = msg.get("id")
+    params = msg.get("params") or {}
+
+    if method == "notifications/initialized" or (req_id is None and str(method).startswith("notifications/")):
+        return None
+
+    def ok(result: Any) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+    def err(code: int, message: str) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+    if method == "initialize":
+        return ok(
+            {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "osrs-copilot-mcp", "version": "0.1.0"},
+            }
+        )
+    if method == "ping":
+        return ok({})
+    if method == "tools/list":
+        return ok({"tools": MCP_TOOLS})
+    if method == "tools/call":
+        tool_name = params.get("name")
+        args = params.get("arguments") or {}
+        try:
+            if tool_name == "best_flips":
+                res = best_flips(
+                    budget_gp=int(args.get("budget_gp", 10_000_000)),
+                    min_volume_1h=int(args.get("min_volume_1h", 100)),
+                    max_results=int(args.get("max_results", 10)),
+                    mock_mode=bool(args.get("mock_mode", default_mock_mode)),
+                )
+            elif tool_name == "sim_dps":
+                res = sim_dps(
+                    attack_lvl=int(args["attack_lvl"]),
+                    strength_lvl=int(args["strength_lvl"]),
+                    equip_atk=int(args["equip_atk"]),
+                    equip_str=int(args["equip_str"]),
+                    attack_speed_ticks=int(args["attack_speed_ticks"]),
+                    npc_def_lvl=int(args["npc_def_lvl"]),
+                    npc_def_bonus=int(args["npc_def_bonus"]),
+                    npc_hp=int(args["npc_hp"]),
+                    stance=str(args.get("stance", "aggressive")),
+                )
+            elif tool_name == "player_hiscores":
+                res = player_hiscores(
+                    rsn=str(args["rsn"]),
+                    mock_mode=bool(args.get("mock_mode", default_mock_mode)),
+                )
+            else:
+                return err(-32601, f"Unknown tool: {tool_name}")
+            return ok(
+                {
+                    "content": [{"type": "text", "text": json.dumps(res, indent=2)}],
+                    "structuredContent": res,
+                    "isError": False,
+                }
+            )
+        except Exception as exc:
+            return ok(
+                {
+                    "content": [{"type": "text", "text": f"Error: {exc}"}],
+                    "isError": True,
+                }
+            )
+
+    return err(-32601, f"Method not found: {method}")
+
+
+def run_mcp_stdio(*, default_mock_mode: bool = False) -> int:
+    """Run MCP JSON-RPC 2.0 server over stdin/stdout (supports NDJSON and Content-Length framing)."""
+    stdin = sys.stdin.buffer
+    stdout = sys.stdout.buffer
+
+    while True:
+        line = stdin.readline()
+        if not line:
+            break
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        use_content_length = False
+        if stripped.lower().startswith(b"content-length:"):
+            use_content_length = True
+            length = int(stripped.split(b":", 1)[1].strip())
+            while True:
+                hdr = stdin.readline()
+                if not hdr or hdr in (b"\r\n", b"\n"):
+                    break
+            body = stdin.read(length)
+        else:
+            body = stripped
+
+        try:
+            msg = json.loads(body.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}}
+        else:
+            resp = handle_mcp_request(msg, default_mock_mode=default_mock_mode)
+
+        if resp is None:
+            continue
+        encoded = json.dumps(resp).encode("utf-8")
+        if use_content_length:
+            stdout.write(f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii") + encoded)
+        else:
+            stdout.write(encoded + b"\n")
+        stdout.flush()
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# CLI entrypoint
+# ---------------------------------------------------------------------------
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Clean-room read-only OSRS Copilot MCP server & CLI")
+    parser.add_argument("--mcp", action="store_true", help="Run as MCP JSON-RPC 2.0 stdio server")
+    parser.add_argument("--mock", action="store_true", help="Use offline deterministic fixtures (zero network)")
+    parser.add_argument("--smoke", action="store_true", help="Run live cookie-free public API flip smoke query")
+
+    sub = parser.add_subparsers(dest="cmd")
+
+    p_flips = sub.add_parser("flips", help="Rank profitable GE flips")
+    p_flips.add_argument("--budget", type=int, default=10_000_000)
+    p_flips.add_argument("--min-volume", type=int, default=100)
+    p_flips.add_argument("--max-results", type=int, default=10)
+
+    p_dps = sub.add_parser("dps", help="Simulate melee DPS and mean TTK")
+    p_dps.add_argument("--attack", type=int, required=True)
+    p_dps.add_argument("--strength", type=int, required=True)
+    p_dps.add_argument("--equip-atk", type=int, required=True)
+    p_dps.add_argument("--equip-str", type=int, required=True)
+    p_dps.add_argument("--speed", type=int, required=True, help="Weapon attack speed in 600ms ticks")
+    p_dps.add_argument("--npc-def", type=int, required=True)
+    p_dps.add_argument("--npc-def-bonus", type=int, required=True)
+    p_dps.add_argument("--npc-hp", type=int, required=True)
+    p_dps.add_argument("--stance", default="aggressive", choices=sorted(STANCE_BONUSES))
+
+    p_hs = sub.add_parser("hiscores", help="Fetch public OSRS Hiscores JSON for an RSN")
+    p_hs.add_argument("rsn")
+
+    args = parser.parse_args(argv)
+
+    if args.mcp:
+        return run_mcp_stdio(default_mock_mode=args.mock)
+
+    if args.smoke:
+        out = best_flips(budget_gp=10_000_000, min_volume_1h=500, max_results=5, mock_mode=args.mock)
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if args.cmd == "flips":
+        out = best_flips(
+            budget_gp=args.budget,
+            min_volume_1h=args.min_volume,
+            max_results=args.max_results,
+            mock_mode=args.mock,
+        )
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if args.cmd == "dps":
+        out = sim_dps(
+            attack_lvl=args.attack,
+            strength_lvl=args.strength,
+            equip_atk=args.equip_atk,
+            equip_str=args.equip_str,
+            attack_speed_ticks=args.speed,
+            npc_def_lvl=args.npc_def,
+            npc_def_bonus=args.npc_def_bonus,
+            npc_hp=args.npc_hp,
+            stance=args.stance,
+        )
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if args.cmd == "hiscores":
+        out = player_hiscores(args.rsn, mock_mode=args.mock)
+        print(json.dumps(out, indent=2))
+        return 0
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

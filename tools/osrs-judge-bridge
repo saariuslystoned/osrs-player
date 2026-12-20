@@ -1,0 +1,41 @@
+#!/bin/sh
+# Narrow allowlisted SSH ControlMaster bridge to a remote decision-oracle `decide` broker.
+# Keeps all provider credentials off the player host.
+set -eu
+
+if [ "$#" -lt 1 ] || [ "$1" != "decide" ]; then
+  echo "osrs-judge-bridge: only 'decide' subcommand is permitted" >&2
+  exit 2
+fi
+shift
+
+REMOTE_ARGS="decide"
+for arg in "$@"; do
+  case "$arg" in
+    --status|--json|--stdin|--serve|--dry-run)
+      REMOTE_ARGS="$REMOTE_ARGS $arg"
+      ;;
+    *)
+      echo "osrs-judge-bridge: disallowed argument: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
+
+HOST="${OSRS_REMOTE_JUDGE_HOST:-}"
+REMOTE_BIN="${OSRS_REMOTE_JUDGE_BIN:-}"
+if [ -z "$HOST" ] || [ -z "$REMOTE_BIN" ]; then
+  echo "osrs-judge-bridge: set OSRS_REMOTE_JUDGE_HOST and OSRS_REMOTE_JUDGE_BIN" >&2
+  exit 2
+fi
+
+exec ssh -T \
+  -o BatchMode=yes \
+  -o StrictHostKeyChecking=yes \
+  -o ConnectTimeout=5 \
+  -o ServerAliveInterval=15 \
+  -o ServerAliveCountMax=3 \
+  -o ControlMaster=auto \
+  -o ControlPersist=300 \
+  -o ControlPath=/tmp/osrs-judge-%r@%h:%p.sock \
+  "$HOST" "$REMOTE_BIN $REMOTE_ARGS"

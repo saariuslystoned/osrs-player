@@ -1,0 +1,42 @@
+"""Open a separate, durable RuneLite development profile with the tested passive NPC probe."""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+root=Path.home()/"Library/Application Support/FreeRunescape/RuneLite Development"
+here=Path(__file__).resolve().parent
+root.mkdir(parents=True,exist_ok=True,mode=0o700)
+plugins=root/".runelite/sideloaded-plugins"
+plugins.mkdir(parents=True,exist_ok=True)
+source=here/"build/freerunescape-vitals.jar"
+full_api=here/"build/runelite-api-1.13.8.jar"
+if not full_api.is_file():
+    raise SystemExit("Build requires the full official RuneLite API 1.13.8 jar")
+dest=plugins/"freerunescape-npc-target.jar"
+if dest.exists() and dest.read_bytes()!=source.read_bytes():
+    raise SystemExit("A different installed development probe requires review")
+if not dest.exists():
+    with dest.open("xb") as out:
+        out.write(source.read_bytes())
+bundle = Path.home()/"Applications/RuneLite Development.app"
+if bundle.is_dir():
+    subprocess.run(["open", "-a", str(bundle)], check=True)
+    sys.exit()
+pidfile=root/"development-client.pid"
+if pidfile.is_file():
+    previous=pidfile.read_text().strip()
+    if previous.isdigit():
+        command=subprocess.run(["ps","-p",previous,"-o","args="],capture_output=True,text=True).stdout
+        if str(root) in command and "net.runelite.client.RuneLite" in command:
+            print("Development client already running, PID",previous);sys.exit()
+classpath=os.pathsep.join([str(full_api),str(Path.home()/".runelite/repository2/*")])
+args=[shutil.which("java"),"-ea","--add-opens","java.base/java.lang=ALL-UNNAMED",
+      "--add-exports","java.desktop/com.apple.eawt=ALL-UNNAMED","-Xdock:name=RuneLite Development",
+      "-Duser.home="+str(root),"-cp",classpath,"net.runelite.client.RuneLite","--developer-mode","--disable-telemetry"]
+proc=subprocess.Popen(args,cwd=root,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+     stderr=subprocess.DEVNULL,start_new_session=True)
+pidfile.write_text(str(proc.pid)+"\n")
+print("Started RuneLite Development, PID",proc.pid)
+

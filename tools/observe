@@ -1,0 +1,205 @@
+"""Read a passive NPC trace and distinguish a geometry hint from a named menu receipt."""
+import argparse
+import json
+import math
+import os
+import time
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+def diagnosis(frame, expected=None, tolerance=6):
+    actors=frame.get("npcs",[])
+    options=frame.get("named_options",[])
+    if not frame["logged_in"]:
+        return "logged_out"
+    if frame.get("menu_open"):
+        return "named_menu_row" if any(m["option"].casefold()=="talk-to" for m in options) else "menu_has_no_named_talk_to"
+    pointer=frame.get("client_pointer")
+    if expected and pointer and math.dist(pointer,expected)>tolerance:
+        return "client_pointer_differs_from_expected_canvas_point"
+    if any(m["option"].casefold()=="talk-to" for m in options):
+        return "named_talk_to_in_hover_menu"
+    if any(a.get("pointer_in_hull") for a in actors):
+        return "pointer_in_hull_without_named_talk_to"
+    if any("canvas_geometry_hint" in a for a in actors):
+        return "visible_geometry_without_named_talk_to"
+    return "no_projected_target"
+
+def summarize(path, name, expected, replay):
+    counts=Counter()
+    frame=None
+    pending_item = None
+    last_pair = None
+    selection=None
+    selected_action_counts = Counter()
+    selected_objects = Counter()
+    with path.open("rb") as stream:
+        size=os.fstat(stream.fileno()).st_size
+        start=0 if replay else max(0,size-262144)
+        if start:
+            stream.seek(start-1)
+            if stream.read(1)!=b"\n": stream.readline()
+        for line in stream:
+            try:
+                event=json.loads(line)
+            except json.JSONDecodeError:
+                if not line.endswith(b"\n"): break
+                raise
+            if event.get("schema")!="freerunescape.npc-target.v1" or (name and event.get("target_name","").casefold()!=name.casefold()):
+                continue
+            if not event.get("logged_in", True):
+                pending_item = None
+            if event["event"]=="menu_selected":
+                action = event.get("action_type", "unknown")
+                if pending_item is not None:
+                    last_pair = {"start_tick": pending_item["tick"], "next_tick": event["tick"],
+                                 "next_action": action, "elapsed_ms": event["ts_ms"]-pending_item["ts_ms"],
+                                 "client_pointer": event.get("client_pointer"),
+                                 "object": event.get("selected_object")}
+                pending_item = event if action == "WIDGET_TARGET" else None
+                selected_action_counts[action] += 1
+                obj = event.get("selected_object")
+                if obj:
+                    selected_objects[f"{obj['id']} {obj['action_type']}"] += 1
+                counts["named_selection" if event.get("named_target") else "other_selection"]+=1
+                if selection is None or event["ts_ms"]>=selection["ts_ms"]: selection=event
+            elif event["event"] in ("sample","menu_opened"):
+                counts[diagnosis(event)]+=1
+                if frame is None or event["ts_ms"]>=frame["ts_ms"]: frame=event
+    if frame is None: return {"state":"no_sample","observations":counts}
+    age=int(time.time()*1000)-frame["ts_ms"]
+    expired=not replay and not 0<=age<=600
+    answer={"target":frame.get("target_name"),"sample_age_ms":age,"state":"stale_sample" if expired else diagnosis(frame,expected),
+        "observations":counts,"last_target_pair":last_pair,"selected_action_counts":selected_action_counts,"selected_objects":selected_objects,"full_trace_scanned":start==0,"last_client_selection":selection,"dropped_receipts":frame.get("dropped_receipts")}
+    reference_ms = max(frame["ts_ms"], selection["ts_ms"] if selection else 0) if replay else int(time.time()*1000)
+    selection_age = reference_ms - selection["ts_ms"] if selection else None
+    answer.update(frame_ts_ms=frame["ts_ms"], selection_age_ms=selection_age,
+                  selection_recent=None if selection_age is None else 0 <= selection_age <= 600)
+    if not expired:
+        answer.update({k:frame[k] for k in ("tick","cycle","client_pointer","npcs","menu_open","named_options","tracked_tile","entity_options","first_menu_action_type","first_menu_entity","player_tile","player_world_view","player_vitals","carried_supplies","object_options","shipment_inventory","menu_box","interacting_with","camera_yaw_pitch",
+                    "canvas_size","viewport","awt_canvas_size","awt_focus_owner","awt_canvas_origin_in_window","stretched","stretched_size")
+                    if k in frame})
+        if frame.get("viewport"):
+            vx, vy, vw, vh = frame["viewport"]
+            for actor in answer.get("npcs", []):
+                bounds = actor.get("canvas_hull_bounds")
+                if bounds:
+                    x, y, width, height = bounds
+                    visible_width = max(0, min(x + width, vx + vw) - max(x, vx))
+                    visible_height = max(0, min(y + height, vy + vh) - max(y, vy))
+                    actor["hull_bounds_viewport_overlap_px"] = [visible_width, visible_height]
+    return answer
+
+def npc_action_check(report, verb):
+    def matches(row):
+        return row.get("option", "").casefold() == verb.casefold()
+    options = report.get("named_options")
+    selection = report.get("last_client_selection") or {}
+    default = report.get("first_menu_entity") or {}
+    actor = default.get("actor") or {}
+    identity = ("id", "index", "world_view")
+    default_matches = None
+    if options is not None and report.get("menu_open") is False and "first_menu_action_type" in report:
+        default_matches = default.get("kind") == "npc" and matches(default) and any(
+            matches(row) and all(actor.get(key) is not None and actor[key] == row.get(key) for key in identity)
+            for row in options
+        )
+    return {"target": report.get("target"), "verb": verb,
+            "default_matches": default_matches,
+            "offered": None if options is None else any(matches(row) for row in options),
+            "matching_actors": [row for row in options or [] if matches(row)],
+            "recent_selected": (bool(selection.get("named_target")) and matches(selection))
+                               if report.get("selection_recent") else None}
+
+
+def object_check(report, target, verb):
+    ident, x, y, plane = target
+    tile = [x, y, plane]
+    def matches(row):
+        if (row.get("kind") != "object" or row.get("id") != ident or
+                row.get("option", "").casefold() != verb.casefold()):
+            return False
+        location = row.get("world_tile")
+        return None if location is None else location == tile
+
+    options = report.get("entity_options")
+    selection = report.get("last_client_selection") or {}
+    offered = None
+    if options is not None:
+        results = [matches(row) for row in options]
+        if True in results:
+            offered = True
+        elif None not in results:
+            offered = False
+    selected = selection.get("selected_entity")
+    return {"id":ident, "tile":tile, "verb":verb, "offered":offered,
+            "menu_open":report.get("menu_open"), "last_selection_matches":matches(selected) if selected else None,
+            "last_selection_ms":selection.get("ts_ms"), "selection_recent":report.get("selection_recent"),
+            "recent_selection_matches":matches(selected) if selected and report.get("selection_recent") else None}
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("file",type=Path,nargs="?")
+    cli.add_argument("--target",help="Restrict results to this NPC name")
+    cli.add_argument("--expected-canvas",nargs=2,type=int,help="Compare with a known point in RuneLite logical canvas coordinates")
+    cli.add_argument("--replay",action="store_true",help="Inspect a saved recording independent of its age")
+    cli.add_argument("--observe", metavar="NPC", help="Set the observed NPC in RuneLite Development; an empty string restores the sidebar setting")
+    cli.add_argument("--tile", nargs=3, type=int, metavar=("X","Y","PLANE"), help="Observe items and object clickboxes on a world tile in the development client")
+    cli.add_argument("--object", nargs=4, type=int, metavar=("ID","X","Y","PLANE"), help="Check a specific scenery placement")
+    cli.add_argument("--verb", default="Search")
+    cli.add_argument("--npc-action", help="Check a specific verb on the observed NPC, e.g. Exchange or Bank")
+    args=cli.parse_args()
+    if args.tile is not None:
+        x,y,plane=args.tile
+        if not (0 <= x < 16384 and 0 <= y < 16384 and 0 <= plane < 4): cli.error("Invalid world tile")
+        if args.observe is not None or args.file or args.replay: cli.error("--tile requires the live development probe")
+        if args.object and args.object[1:] != args.tile: cli.error("--tile and --object must refer to the same placement")
+        dest=Path.home()/"Library/Application Support/FreeRunescape/RuneLite Development/.runelite/freerunescape-traces/observed-tile.txt"
+        with tempfile.NamedTemporaryFile(mode="w", dir=dest.parent, delete=False) as tmp:
+            tmp.write(f"{x},{y},{plane}")
+        os.replace(tmp.name,dest)
+        if not args.object:
+            print(json.dumps({"status":"requested","world_tile":args.tile}))
+            raise SystemExit()
+        deadline = time.monotonic() + 2
+        tile_label = f"{x},{y},{plane}"
+        while time.monotonic() < deadline:
+            captures = list(dest.parent.glob("npc-target-*.jsonl"))
+            if captures:
+                latest = max(captures, key=lambda file: (file.stat().st_mtime_ns, file.name))
+                report = summarize(latest, None, None, False)
+                observed = report.get("tracked_tile", {})
+                if observed.get("tile") == tile_label:
+                    print(json.dumps({"status":"observed", "tick":report["tick"],
+                        "sample_age_ms":report["sample_age_ms"], "player_tile":report.get("player_tile"),
+                        "tracked_tile":observed, "object_check":object_check(report,args.object,args.verb)}))
+                    raise SystemExit()
+            time.sleep(0.1)
+        print(json.dumps({"status":"no_fresh_matching_sample","world_tile":args.tile}))
+        raise SystemExit(1)
+    if args.observe is not None:
+        if args.file or args.replay: cli.error("--observe applies only to the development client")
+        name = args.observe.strip()
+        if len(name)>80 or not all(c.isprintable() for c in name): cli.error("Invalid NPC name")
+        dest = Path.home()/"Library/Application Support/FreeRunescape/RuneLite Development/.runelite/freerunescape-traces/observed-npc.txt"
+        if not dest.parent.is_dir(): cli.error("Development profile unavailable")
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest.parent, delete=False) as tmp:
+            tmp.write(name)
+        os.replace(tmp.name,dest)
+        print(json.dumps({"requested_npc":name or None,"status":"requested","verify":"Read a fresh frame for this target."}))
+        raise SystemExit()
+    path=args.file
+    if path is None:
+        homes = (Path.home(), Path.home()/"Library/Application Support/FreeRunescape/RuneLite Development")
+        captures = [file for home in homes for file in (home/".runelite/freerunescape-traces").glob("npc-target-*.jsonl")]
+        if not captures: raise SystemExit("No active NPC Target Probe trace found")
+        path=max(captures, key=lambda file: (file.stat().st_mtime_ns, file.name))
+    report=summarize(path,args.target,args.expected_canvas,args.replay)
+    if args.npc_action:
+        report["npc_action_check"] = npc_action_check(report, args.npc_action)
+    if args.object:
+        report["object_check"]=object_check(report,args.object,args.verb)
+    print(json.dumps(report,indent=2))
+

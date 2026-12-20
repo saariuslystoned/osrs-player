@@ -1,0 +1,3620 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "generated_by": "tools/build_quest_dag.py",
+    "strategy_profile": "Strategy C (3-Cape Interleaved DP)",
+    "entry_count": 36,
+    "quest_count": 33,
+    "diary_count": 3
+  },
+  "entries": [
+    {
+      "id": "animal_magnetism",
+      "name": "Animal Magnetism",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 3185,
+      "complete_value": 240,
+      "prereq_quests": [
+        "ernest_the_chicken",
+        "priest_in_peril",
+        "the_restless_ghost"
+      ],
+      "prereq_skills": {
+        "crafting": 19,
+        "ranged": 30,
+        "slayer": 18,
+        "woodcutting": 35
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Draynor Manor, Morytania farm, Rimmington witch; unlocks Ava's device."
+      },
+      "stages": [
+        {
+          "stage_id": "start_ava",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3093,
+            "y": 3357,
+            "plane": 0
+          },
+          "target_npc_or_object": "Ava",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "undead_chickens",
+          "description": "Speak to Ava in Draynor Manor."
+        },
+        {
+          "stage_id": "undead_chickens",
+          "var_range": [
+            10,
+            120
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ghostspeak amulet",
+            "Ectotoken"
+          ],
+          "target_tile": {
+            "x": 3627,
+            "y": 3526,
+            "plane": 0
+          },
+          "target_npc_or_object": "Alice",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "magnet_and_undead_twigs",
+          "description": "Resolve Alice's husband's plea and buy 2 Undead chickens."
+        },
+        {
+          "stage_id": "magnet_and_undead_twigs",
+          "var_range": [
+            130,
+            210
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Iron bar",
+            "Hammer",
+            "Mithril axe",
+            "Holy symbol"
+          ],
+          "target_tile": {
+            "x": 2926,
+            "y": 3220,
+            "plane": 0
+          },
+          "target_npc_or_object": "Witch",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "research_notes_complete",
+          "description": "Craft Bar magnet at Rimmington mine facing north and chop Undead twigs in Draynor Manor."
+        },
+        {
+          "stage_id": "research_notes_complete",
+          "var_range": [
+            220,
+            239
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Hard leather",
+            "Polished buttons"
+          ],
+          "target_tile": {
+            "x": 3093,
+            "y": 3357,
+            "plane": 0
+          },
+          "target_npc_or_object": "Ava",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Translate Ava's research notes, craft container, and claim Ava's attractor."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Undead chicken",
+          "Bar magnet",
+          "Undead twigs",
+          "Research notes",
+          "Pattern"
+        ]
+      }
+    },
+    {
+      "id": "ardougne_medium_diary",
+      "name": "Ardougne Medium Diary",
+      "kind": "diary",
+      "var_type": "varbit",
+      "var_id": 4459,
+      "complete_value": 1,
+      "prereq_quests": [
+        "fairytale_ii_cure_a_queen",
+        "tower_of_life",
+        "enlightened_journey"
+      ],
+      "prereq_skills": {
+        "agility": 39,
+        "farming": 31,
+        "firemaking": 50,
+        "magic": 51,
+        "ranged": 21,
+        "strength": 38,
+        "thieving": 38
+      },
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": null,
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Unlocks Ardougne cloak 2 (+10% Ardy Knight pickpocket + 3x farm tele)."
+      },
+      "stages": [
+        {
+          "stage_id": "complete_ardougne_medium_tasks",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff",
+            "Raw swordfish",
+            "Raw chicken",
+            "Law rune",
+            "Water rune",
+            "Strawberry seed"
+          ],
+          "target_tile": {
+            "x": 2574,
+            "y": 3322,
+            "plane": 0
+          },
+          "target_npc_or_object": "Two-pints",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Finish all 12 Ardougne Medium tasks (Tower of Life Unicow, Ardougne teleport, Pickpocket Master Farmer, Strawberries, Fairy Ring BIS, etc.) and claim Ardougne cloak 2."
+        }
+      ]
+    },
+    {
+      "id": "big_chompy_bird_hunting",
+      "name": "Big Chompy Bird Hunting",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 293,
+      "complete_value": 65,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "cooking": 30,
+        "fletching": 5,
+        "ranged": 30
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Feldip Hills; unlocks Chompy hunting & Ogre bow."
+      },
+      "stages": [
+        {
+          "stage_id": "start_rantz",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Axe",
+            "Feather",
+            "Knife",
+            "Wolf bones"
+          ],
+          "target_tile": {
+            "x": 2630,
+            "y": 2984,
+            "plane": 0
+          },
+          "target_npc_or_object": "Rantz",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "fletch_ogre_arrows",
+          "description": "Speak to Rantz in Feldip Hills."
+        },
+        {
+          "stage_id": "fletch_ogre_arrows",
+          "var_range": [
+            5,
+            25
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Achey tree logs",
+            "Wolf bones",
+            "Feather",
+            "Knife",
+            "Chisel"
+          ],
+          "target_tile": {
+            "x": 2630,
+            "y": 2984,
+            "plane": 0
+          },
+          "target_npc_or_object": "Rantz",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "hunt_and_cook_chompy",
+          "description": "Fletch 6+ Ogre arrows and hand them to Rantz."
+        },
+        {
+          "stage_id": "hunt_and_cook_chompy",
+          "var_range": [
+            30,
+            64
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ogre bellows",
+            "Ogre bow",
+            "Ogre arrow"
+          ],
+          "target_tile": {
+            "x": 2620,
+            "y": 2975,
+            "plane": 0
+          },
+          "target_npc_or_object": "Chompy bird",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Inflate swamp toad, lure and shoot Chompy bird, season and roast on Rantz's spit."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Ogre bellows",
+          "Ogre bow",
+          "Ogre arrow",
+          "Bloated toad",
+          "Raw chompy"
+        ]
+      }
+    },
+    {
+      "id": "bone_voyage",
+      "name": "Bone Voyage",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 5795,
+      "complete_value": 50,
+      "prereq_quests": [
+        "the_dig_site"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Requires 100 Varrock Museum Kudos; unlocks Fossil Island & Birdhouses."
+      },
+      "stages": [
+        {
+          "stage_id": "start_curator_haig_halen",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3257,
+            "y": 3448,
+            "plane": 0
+          },
+          "target_npc_or_object": "Curator Haig Halen",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "barge_foreman_and_odd_old_man",
+          "description": "With 100 Kudos, speak to Curator Haig Halen in Varrock Museum."
+        },
+        {
+          "stage_id": "barge_foreman_and_odd_old_man",
+          "var_range": [
+            5,
+            35
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Vodka",
+            "Marrentill potion (unf)"
+          ],
+          "target_tile": {
+            "x": 3364,
+            "y": 3445,
+            "plane": 0
+          },
+          "target_npc_or_object": "Barge foreman",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "sail_barge_to_fossil_island",
+          "description": "Speak to Barge Foreman & Saw Mill Operator, obtain Odd Old Man's bone charm, and brew potion with Apothecary."
+        },
+        {
+          "stage_id": "sail_barge_to_fossil_island",
+          "var_range": [
+            40,
+            49
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 3362,
+            "y": 3445,
+            "plane": 0
+          },
+          "target_npc_or_object": "Lead Navigator",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Steer the barge to Fossil Island (unlocking Birdhouse runs & Sulliusceps)."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Bone charm",
+          "Vodka",
+          "Marrentill potion (unf)"
+        ]
+      }
+    },
+    {
+      "id": "clock_tower",
+      "name": "Clock Tower",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 10,
+      "complete_value": 8,
+      "prereq_quests": [],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Ogres in SE basement room; only 1 cog carried at a time; cool Black cog with Bucket of water or Ice gloves."
+      },
+      "stages": [
+        {
+          "stage_id": "start_brother_kojo",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2570,
+            "y": 3245,
+            "plane": 0
+          },
+          "target_npc_or_object": "Brother Kojo",
+          "dialogue_options": [
+            "OK old monk, what can I do?"
+          ],
+          "puzzle_solver": null,
+          "next_stage_id": "place_four_cogs",
+          "description": "Start Clock Tower by talking to Brother Kojo south of Ardougne Zoo."
+        },
+        {
+          "stage_id": "place_four_cogs",
+          "var_range": [
+            1,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Bucket of water"
+          ],
+          "target_tile": {
+            "x": 2568,
+            "y": 3242,
+            "plane": 0
+          },
+          "target_npc_or_object": "Clock spindle",
+          "dialogue_options": [],
+          "puzzle_solver": "clock_tower_cogs",
+          "next_stage_id": "complete_brother_kojo",
+          "description": "Retrieve and install remaining colored cogs (Black/Red/White/Blue) via deterministic planner."
+        },
+        {
+          "stage_id": "complete_brother_kojo",
+          "var_range": [
+            5,
+            7
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2570,
+            "y": 3245,
+            "plane": 0
+          },
+          "target_npc_or_object": "Brother Kojo",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "All 4 cogs installed; speak to Brother Kojo to finish Clock Tower."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Black cog",
+          "Red cog",
+          "White cog",
+          "Blue cog",
+          "Rat poison"
+        ]
+      }
+    },
+    {
+      "id": "death_to_the_dorgeshuun",
+      "name": "Death to the Dorgeshuun",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 2258,
+      "complete_value": 13,
+      "prereq_quests": [
+        "the_lost_tribe"
+      ],
+      "prereq_skills": {
+        "agility": 23,
+        "thieving": 23
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 6,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Sigmund fight (lvl 50, uses overhead prayers; break prayer or use bone crossbow/magic)."
+      },
+      "stages": [
+        {
+          "stage_id": "start_mistag_zanik",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Light source"
+          ],
+          "target_tile": {
+            "x": 3316,
+            "y": 9613,
+            "plane": 0
+          },
+          "target_npc_or_object": "Mistag",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "tour_lumbridge_and_ham_infiltration",
+          "description": "Meet Mistag and Zanik in the Dorgeshuun mines."
+        },
+        {
+          "stage_id": "tour_lumbridge_and_ham_infiltration",
+          "var_range": [
+            1,
+            8
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ham hood",
+            "Ham shirt",
+            "Ham robe",
+            "Ham boots",
+            "Ham gloves",
+            "Ham cloak",
+            "Ham logo"
+          ],
+          "target_tile": {
+            "x": 3165,
+            "y": 9622,
+            "plane": 0
+          },
+          "target_npc_or_object": "Johanhus Ulsbrecht",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "watermill_cellar_sigmund",
+          "description": "Escort Zanik through Lumbridge, wear full H.A.M. sets, and infiltrate H.A.M. Hideout."
+        },
+        {
+          "stage_id": "watermill_cellar_sigmund",
+          "var_range": [
+            9,
+            12
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Prayer potion(4)",
+            "Monkfish"
+          ],
+          "target_tile": {
+            "x": 3230,
+            "y": 3261,
+            "plane": 0
+          },
+          "target_npc_or_object": "Sigmund",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Infiltrate Lumbridge Watermill cellar, defeat Sigmund, and smash the drilling machine."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Ham robe",
+          "Ham shirt",
+          "Key"
+        ]
+      }
+    },
+    {
+      "id": "desert_treasure_i",
+      "name": "Desert Treasure I",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 358,
+      "complete_value": 15,
+      "prereq_quests": [
+        "the_dig_site",
+        "priest_in_peril",
+        "tourist_trap",
+        "temple_of_ikov",
+        "troll_stronghold",
+        "waterfall_quest"
+      ],
+      "prereq_skills": {
+        "firemaking": 50,
+        "magic": 50,
+        "slayer": 10,
+        "thieving": 53
+      },
+      "encounter_contract": {
+        "danger_tier": 3,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 12,
+        "min_prayer_doses": 12,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [
+          "Ice gloves",
+          "Super restore(4)"
+        ],
+        "notes": "4 boss fights (Fareed, Damis prayer-drain, Dessous, Kamil cold-drain) + Jaldraocht Pyramid."
+      },
+      "stages": [
+        {
+          "stage_id": "start_archaeologist",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3178,
+            "y": 3042,
+            "plane": 0
+          },
+          "target_npc_or_object": "Archaeologist",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "translate_etchings",
+          "description": "Speak to the Archaeologist at the Bedabin Camp."
+        },
+        {
+          "stage_id": "translate_etchings",
+          "var_range": [
+            1,
+            3
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 3359,
+            "y": 3334,
+            "plane": 0
+          },
+          "target_npc_or_object": "Terry Balando",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "collect_four_diamonds",
+          "description": "Deliver etchings to Exam Centre and speak with Asgarnia Smith & Eblis."
+        },
+        {
+          "stage_id": "collect_four_diamonds",
+          "var_range": [
+            4,
+            11
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Prayer potion(4)",
+            "Super restore(4)",
+            "Ice gloves",
+            "Lockpick"
+          ],
+          "target_tile": {
+            "x": 3184,
+            "y": 3036,
+            "plane": 0
+          },
+          "target_npc_or_object": "Eblis",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "jaldraocht_pyramid",
+          "description": "Defeat Dessous (Blood), Fareed (Smoke), Kamil (Ice), and Damis (Shadow) for the 4 diamonds."
+        },
+        {
+          "stage_id": "jaldraocht_pyramid",
+          "var_range": [
+            12,
+            14
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Prayer potion(4)",
+            "Cooked karambwan",
+            "Extended stamina potion(4)"
+          ],
+          "target_tile": {
+            "x": 3233,
+            "y": 2897,
+            "plane": 0
+          },
+          "target_npc_or_object": "Azzanadra",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Place 4 diamonds on obelisks, traverse Jaldraocht Pyramid, and free Azzanadra for Ancient Magicks."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Smoke diamond",
+          "Shadow diamond",
+          "Blood diamond",
+          "Ice diamond",
+          "Ring of visibility"
+        ]
+      }
+    },
+    {
+      "id": "dwarf_cannon",
+      "name": "Dwarf Cannon",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 0,
+      "complete_value": 11,
+      "prereq_quests": [],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 2,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Low-level goblins in Fishing Guild cave; report Dwarf remains to Captain Lawgof before crate search."
+      },
+      "stages": [
+        {
+          "stage_id": "start_captain_lawgof",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [
+            "Sure, I'd be honoured to join."
+          ],
+          "puzzle_solver": null,
+          "next_stage_id": "repair_railings",
+          "description": "Talk to Captain Lawgof at the Dwarf camp south of Coal Trucks."
+        },
+        {
+          "stage_id": "repair_railings",
+          "var_range": [
+            1,
+            1
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Hammer",
+            "Railing"
+          ],
+          "target_tile": {
+            "x": 2565,
+            "y": 3456,
+            "plane": 0
+          },
+          "target_npc_or_object": "Broken railing",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "report_railings_done",
+          "description": "Inspect and repair all 6 broken railings around the camp perimeter."
+        },
+        {
+          "stage_id": "report_railings_done",
+          "var_range": [
+            2,
+            2
+          ],
+          "evidence_rules": {
+            "inventory_missing": [
+              "Dwarf remains"
+            ]
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "check_watchtower",
+          "description": "Report repaired fences to Captain Lawgof to receive watchtower assignment."
+        },
+        {
+          "stage_id": "check_watchtower",
+          "var_range": [
+            3,
+            3
+          ],
+          "evidence_rules": {
+            "inventory_missing": [
+              "Dwarf remains"
+            ]
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2570,
+            "y": 3443,
+            "plane": 2
+          },
+          "target_npc_or_object": "Dwarf remains",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "return_dwarf_remains",
+          "description": "Climb the southern watchtower to the top floor and pick up the Dwarf remains."
+        },
+        {
+          "stage_id": "return_dwarf_remains",
+          "var_range": [
+            2,
+            4
+          ],
+          "evidence_rules": {
+            "inventory_has": [
+              "Dwarf remains"
+            ]
+          },
+          "required_items": [
+            "Dwarf remains"
+          ],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "search_goblin_cave_crate",
+          "description": "Report to Captain Lawgof with the Dwarf remains BEFORE searching the goblin cave crate."
+        },
+        {
+          "stage_id": "search_goblin_cave_crate",
+          "var_range": [
+            4,
+            5
+          ],
+          "evidence_rules": {
+            "inventory_missing": [
+              "Dwarf remains"
+            ]
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2571,
+            "y": 9850,
+            "plane": 0
+          },
+          "target_npc_or_object": "Crate",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "report_lollk_rescued",
+          "description": "Enter the goblin cave east of the Fishing Guild and search the crate containing Lollk."
+        },
+        {
+          "stage_id": "report_lollk_rescued",
+          "var_range": [
+            6,
+            6
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "repair_multicannon",
+          "description": "Return to Captain Lawgof and receive the Dwarf Toolkit."
+        },
+        {
+          "stage_id": "repair_multicannon",
+          "var_range": [
+            7,
+            7
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Toolkit"
+          ],
+          "target_tile": {
+            "x": 2563,
+            "y": 3462,
+            "plane": 0
+          },
+          "target_npc_or_object": "Broken multicannon",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "report_cannon_repaired",
+          "description": "Repair the broken multicannon using the Toolkit (pliers, spring, safety switch)."
+        },
+        {
+          "stage_id": "report_cannon_repaired",
+          "var_range": [
+            8,
+            8
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "visit_nulodion",
+          "description": "Tell Captain Lawgof the cannon is fixed; he sends you to Nulodion."
+        },
+        {
+          "stage_id": "visit_nulodion",
+          "var_range": [
+            9,
+            10
+          ],
+          "evidence_rules": {
+            "inventory_missing": [
+              "Ammo mould"
+            ]
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3012,
+            "y": 3453,
+            "plane": 0
+          },
+          "target_npc_or_object": "Nulodion",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "deliver_mould_to_lawgof",
+          "description": "Visit Nulodion at Ice Mountain Dwarven camp to get Ammo mould & Instruction manual."
+        },
+        {
+          "stage_id": "deliver_mould_to_lawgof",
+          "var_range": [
+            10,
+            10
+          ],
+          "evidence_rules": {
+            "inventory_has": [
+              "Ammo mould",
+              "Instruction manual"
+            ]
+          },
+          "required_items": [
+            "Ammo mould",
+            "Instruction manual"
+          ],
+          "target_tile": {
+            "x": 2567,
+            "y": 3459,
+            "plane": 0
+          },
+          "target_npc_or_object": "Captain Lawgof",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Return Ammo mould and Instruction manual to Captain Lawgof to unlock Dwarf Multicannon."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Dwarf remains",
+          "Toolkit",
+          "Ammo mould",
+          "Instruction manual"
+        ],
+        "dialogue_keywords": [
+          "captain lawgof",
+          "lollk",
+          "broken railing",
+          "dwarf remains"
+        ]
+      }
+    },
+    {
+      "id": "eagles_peak",
+      "name": "Eagles' Peak",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 2780,
+      "complete_value": 40,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "hunter": 27
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Non-combat Hunter quest unlocking Box Traps & Eagle transport."
+      },
+      "stages": [
+        {
+          "stage_id": "start_charlie",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2606,
+            "y": 3264,
+            "plane": 0
+          },
+          "target_npc_or_object": "Charlie",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "find_nickolaus",
+          "description": "Talk to Charlie at Ardougne Zoo."
+        },
+        {
+          "stage_id": "find_nickolaus",
+          "var_range": [
+            5,
+            15
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Yellow dye",
+            "Tar",
+            "Coins"
+          ],
+          "target_tile": {
+            "x": 2325,
+            "y": 3495,
+            "plane": 0
+          },
+          "target_npc_or_object": "Nickolaus",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "collect_three_feathers",
+          "description": "Track footprints at Eagles' Peak and meet Nickolaus inside the cave."
+        },
+        {
+          "stage_id": "collect_three_feathers",
+          "var_range": [
+            20,
+            30
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Box trap"
+          ],
+          "target_tile": {
+            "x": 2004,
+            "y": 4960,
+            "plane": 3
+          },
+          "target_npc_or_object": "Pedestal",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "deliver_ferret_to_charlie",
+          "description": "Solve the bronze, silver (kebbit), and gold feather puzzles inside Eagles' Peak dungeon."
+        },
+        {
+          "stage_id": "deliver_ferret_to_charlie",
+          "var_range": [
+            35,
+            39
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ferret"
+          ],
+          "target_tile": {
+            "x": 2606,
+            "y": 3264,
+            "plane": 0
+          },
+          "target_npc_or_object": "Charlie",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Catch a Ferret and return to Charlie to unlock Box Traps."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Metal feather",
+          "Bronze feather",
+          "Silver feather",
+          "Gold feather",
+          "Ferret"
+        ]
+      }
+    },
+    {
+      "id": "ernest_the_chicken",
+      "name": "Ernest the Chicken",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 32,
+      "complete_value": 3,
+      "prereq_quests": [],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Draynor Manor basement lever puzzle."
+      },
+      "stages": [
+        {
+          "stage_id": "start_veronica",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3110,
+            "y": 3330,
+            "plane": 0
+          },
+          "target_npc_or_object": "Veronica",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "gather_machine_parts",
+          "description": "Speak to Veronica outside Draynor Manor."
+        },
+        {
+          "stage_id": "gather_machine_parts",
+          "var_range": [
+            1,
+            2
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 3111,
+            "y": 3366,
+            "plane": 2
+          },
+          "target_npc_or_object": "Professor Oddenstein",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Collect pressure gauge, rubber tube, and oil can for Professor Oddenstein."
+        }
+      ]
+    },
+    {
+      "id": "fairytale_i_growing_pains",
+      "name": "Fairytale I - Growing Pains",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1803,
+      "complete_value": 90,
+      "prereq_quests": [
+        "lost_city",
+        "nature_spirit"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Tanglefoot fight using Magic secateurs."
+      },
+      "stages": [
+        {
+          "stage_id": "start_martin",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3078,
+            "y": 3256,
+            "plane": 0
+          },
+          "target_npc_or_object": "Martin the Master Gardener",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "zanaris_fairy_godfather",
+          "description": "Speak to Martin the Master Gardener in Draynor Market."
+        },
+        {
+          "stage_id": "zanaris_fairy_godfather",
+          "var_range": [
+            10,
+            60
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff"
+          ],
+          "target_tile": {
+            "x": 2447,
+            "y": 4431,
+            "plane": 0
+          },
+          "target_npc_or_object": "Fairy Godfather",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_tanglefoot",
+          "description": "Investigate Zanaris, Fairy Nuff, and gather Nature Spirit's 3 random items."
+        },
+        {
+          "stage_id": "defeat_tanglefoot",
+          "var_range": [
+            70,
+            85
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Magic secateurs"
+          ],
+          "target_tile": {
+            "x": 2400,
+            "y": 4440,
+            "plane": 0
+          },
+          "target_npc_or_object": "Tanglefoot",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Defeat Tanglefoot with Magic secateurs and report to Fairy Godfather."
+        }
+      ]
+    },
+    {
+      "id": "fairytale_ii_cure_a_queen",
+      "name": "Fairytale II - Cure a Queen",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 2326,
+      "complete_value": 90,
+      "prereq_quests": [
+        "fairytale_i_growing_pains"
+      ],
+      "prereq_skills": {
+        "farming": 49,
+        "herblore": 57,
+        "thieving": 40
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 6,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Fairy Ring network unlocks early at varbit 40 (no skill reqs needed for unlock)."
+      },
+      "stages": [
+        {
+          "stage_id": "start_martin_ii",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3078,
+            "y": 3256,
+            "plane": 0
+          },
+          "target_npc_or_object": "Martin the Master Gardener",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "investigate_sick_queen",
+          "description": "Talk to Martin the Master Gardener in Draynor Village."
+        },
+        {
+          "stage_id": "investigate_sick_queen",
+          "var_range": [
+            10,
+            35
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff"
+          ],
+          "target_tile": {
+            "x": 2447,
+            "y": 4431,
+            "plane": 0
+          },
+          "target_npc_or_object": "Fairy Godfather",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "unlock_fairy_rings",
+          "description": "Check on the Fairy Queen in Zanaris and inspect Fairy Nuff's certificate."
+        },
+        {
+          "stage_id": "unlock_fairy_rings",
+          "var_range": [
+            40,
+            65
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff"
+          ],
+          "target_tile": {
+            "x": 2412,
+            "y": 4434,
+            "plane": 0
+          },
+          "target_npc_or_object": "Fairy ring",
+          "dialogue_options": [],
+          "puzzle_solver": "fairy_ring_router",
+          "next_stage_id": "cure_fairy_queen",
+          "description": "Fairy Rings unlocked! Travel via codes (A-I-R, D-L-R, D-J-Q, A-J-S, C-K-P, D-I-R) for Starflower & Gorak claws."
+        },
+        {
+          "stage_id": "cure_fairy_queen",
+          "var_range": [
+            70,
+            89
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff",
+            "Magic essence potion"
+          ],
+          "target_tile": {
+            "x": 2345,
+            "y": 4450,
+            "plane": 0
+          },
+          "target_npc_or_object": "Fairy Queen",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Brew Magic essence potion, cure the Fairy Queen, and complete quest."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Fairy nuff's certificate",
+          "Starflower",
+          "Gorak claws"
+        ]
+      }
+    },
+    {
+      "id": "horror_from_the_deep",
+      "name": "Horror from the Deep",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 34,
+      "complete_value": 10,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "agility": 35
+      },
+      "encounter_contract": {
+        "danger_tier": 3,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Missiles",
+        "min_food_count": 12,
+        "min_prayer_doses": 8,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [
+          "Monk's robes",
+          "Air staff"
+        ],
+        "notes": "Dagannoth Mother swaps elemental/melee/ranged weaknesses by NPC ID."
+      },
+      "stages": [
+        {
+          "stage_id": "start_larrissa",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2507,
+            "y": 3634,
+            "plane": 0
+          },
+          "target_npc_or_object": "Larrissa",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "fetch_lighthouse_key",
+          "description": "Speak to Larrissa outside the Fremennik Lighthouse."
+        },
+        {
+          "stage_id": "fetch_lighthouse_key",
+          "var_range": [
+            1,
+            2
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2547,
+            "y": 3553,
+            "plane": 0
+          },
+          "target_npc_or_object": "Gunnjorn",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "repair_bridge_and_open_lighthouse",
+          "description": "Collect the Lighthouse key from Gunnjorn at Barbarian Agility Outpost."
+        },
+        {
+          "stage_id": "repair_bridge_and_open_lighthouse",
+          "var_range": [
+            3,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Plank",
+            "Steel nails",
+            "Hammer",
+            "Lighthouse key",
+            "Swamp tar",
+            "Tinderbox",
+            "Molten glass"
+          ],
+          "target_tile": {
+            "x": 2509,
+            "y": 3636,
+            "plane": 0
+          },
+          "target_npc_or_object": "Lighthouse door",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "unlock_strange_wall",
+          "description": "Repair the bridge, light the lighthouse mechanism, and descend to Jossik."
+        },
+        {
+          "stage_id": "unlock_strange_wall",
+          "var_range": [
+            5,
+            6
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Air rune",
+            "Water rune",
+            "Earth rune",
+            "Fire rune",
+            "Bronze arrow",
+            "Iron sword"
+          ],
+          "target_tile": {
+            "x": 2516,
+            "y": 4627,
+            "plane": 0
+          },
+          "target_npc_or_object": "Strange wall",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_dagannoth_mother",
+          "description": "Insert the 6 symbolic items into the Strange wall to enter the cavern."
+        },
+        {
+          "stage_id": "defeat_dagannoth_mother",
+          "var_range": [
+            7,
+            8
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Prayer potion(4)",
+            "Cooked karambwan",
+            "Teleport to house"
+          ],
+          "target_tile": {
+            "x": 2518,
+            "y": 4645,
+            "plane": 0
+          },
+          "target_npc_or_object": "Dagannoth mother",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "return_casket_to_jossik",
+          "description": "Defeat Dagannoth & multi-phase Dagannoth Mother, then loot Rusty casket."
+        },
+        {
+          "stage_id": "return_casket_to_jossik",
+          "var_range": [
+            9,
+            9
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Rusty casket"
+          ],
+          "target_tile": {
+            "x": 2509,
+            "y": 3639,
+            "plane": 1
+          },
+          "target_npc_or_object": "Jossik",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Hand Rusty casket to Jossik and claim God Book + Ranged XP."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Lighthouse key",
+          "Rusty casket",
+          "Journal"
+        ],
+        "zone_bounds": [
+          {
+            "name": "Lighthouse Basement",
+            "min_x": 2500,
+            "max_x": 2545,
+            "min_y": 4620,
+            "max_y": 4670
+          }
+        ]
+      }
+    },
+    {
+      "id": "lost_city",
+      "name": "Lost City",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 147,
+      "complete_value": 6,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "crafting": 31,
+        "woodcutting": 36
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 6,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Entrana weapon ban: craft Dramen staff on Entrana before Tree Spirit."
+      },
+      "stages": [
+        {
+          "stage_id": "start_warrior",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3150,
+            "y": 3217,
+            "plane": 0
+          },
+          "target_npc_or_object": "Warrior",
+          "dialogue_options": [
+            "What are you camped out here for?",
+            "Who's Zanaris?"
+          ],
+          "puzzle_solver": null,
+          "next_stage_id": "find_shamus",
+          "description": "Talk to the Warrior in Lumbridge Swamp."
+        },
+        {
+          "stage_id": "find_shamus",
+          "var_range": [
+            1,
+            2
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Bronze axe"
+          ],
+          "target_tile": {
+            "x": 3138,
+            "y": 3212,
+            "plane": 0
+          },
+          "target_npc_or_object": "Tree",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "entrana_tree_spirit",
+          "description": "Chop the leprechaun tree and talk to Shamus."
+        },
+        {
+          "stage_id": "entrana_tree_spirit",
+          "var_range": [
+            3,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Knife"
+          ],
+          "target_tile": {
+            "x": 2861,
+            "y": 9735,
+            "plane": 0
+          },
+          "target_npc_or_object": "Dramen tree",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "enter_zanaris",
+          "description": "Travel to Entrana, defeat Tree Spirit, cut Dramen branch and fletch Dramen staff."
+        },
+        {
+          "stage_id": "enter_zanaris",
+          "var_range": [
+            5,
+            5
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff"
+          ],
+          "target_tile": {
+            "x": 3202,
+            "y": 3169,
+            "plane": 0
+          },
+          "target_npc_or_object": "Door",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Equip Dramen staff and open Lumbridge Swamp shed door to enter Zanaris."
+        }
+      ]
+    },
+    {
+      "id": "lumbridge_draynor_medium_diary",
+      "name": "Lumbridge & Draynor Medium Diary",
+      "kind": "diary",
+      "var_type": "varbit",
+      "var_id": 4496,
+      "complete_value": 1,
+      "prereq_quests": [
+        "animal_magnetism",
+        "fairytale_ii_cure_a_queen",
+        "the_lost_tribe"
+      ],
+      "prereq_skills": {
+        "agility": 20,
+        "crafting": 38,
+        "fishing": 30,
+        "magic": 31,
+        "ranged": 50,
+        "runecraft": 23,
+        "strength": 19,
+        "thieving": 38,
+        "woodcutting": 36
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Unlocks Explorer's ring 2 (3x daily 50% run restore + Cabbage teleport)."
+      },
+      "stages": [
+        {
+          "stage_id": "complete_lumbridge_medium_tasks",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Dramen staff",
+            "Axe",
+            "Pure essence",
+            "Law rune",
+            "Earth rune",
+            "Air rune"
+          ],
+          "target_tile": {
+            "x": 3235,
+            "y": 3213,
+            "plane": 0
+          },
+          "target_npc_or_object": "Hatius Cosaintus",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Finish all 12 Lumbridge & Draynor Medium tasks (Al Kharid rooftop, Fairy Ring to Wizard's Tower, Lava runes, Lumbridge tele, Ava's upgrade, etc.) and claim Explorer's ring 2."
+        }
+      ]
+    },
+    {
+      "id": "monkey_madness_i",
+      "name": "Monkey Madness I",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 365,
+      "complete_value": 9,
+      "prereq_quests": [
+        "the_grand_tree",
+        "tree_gnome_village"
+      ],
+      "prereq_skills": {
+        "prayer": 43
+      },
+      "encounter_contract": {
+        "danger_tier": 3,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 10,
+        "min_prayer_doses": 12,
+        "escape_tab_required": true,
+        "antipoison_required": true,
+        "required_gear": [
+          "Monk's robes",
+          "Amulet of glory(6)"
+        ],
+        "notes": "Ape Atoll hostile island (poison spiders, monkey archers, Jungle Demon lvl 195). Requires pre-edge admission."
+      },
+      "stages": [
+        {
+          "stage_id": "start_narnode",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2465,
+            "y": 3496,
+            "plane": 0
+          },
+          "target_npc_or_object": "King Narnode Shareen",
+          "dialogue_options": [
+            "Yes, I'll help."
+          ],
+          "puzzle_solver": null,
+          "next_stage_id": "meet_daero_and_glider_puzzle",
+          "description": "Start Monkey Madness I with King Narnode Shareen."
+        },
+        {
+          "stage_id": "meet_daero_and_glider_puzzle",
+          "var_range": [
+            1,
+            2
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2482,
+            "y": 3488,
+            "plane": 1
+          },
+          "target_npc_or_object": "Daero",
+          "dialogue_options": [],
+          "puzzle_solver": "sliding_puzzle",
+          "next_stage_id": "crash_island_to_ape_atoll",
+          "description": "Meet Daero in the Grand Tree, solve the hangar 5x5 slider puzzle, and fly with Waydar to Crash Island."
+        },
+        {
+          "stage_id": "crash_island_to_ape_atoll",
+          "var_range": [
+            3,
+            3
+          ],
+          "evidence_rules": {
+            "zone_bounds": [
+              {
+                "name": "Crash Island",
+                "min_x": 2880,
+                "max_x": 2950,
+                "min_y": 2685,
+                "max_y": 2750
+              }
+            ]
+          },
+          "required_items": [
+            "Superantipoison(4)",
+            "Prayer potion(4)",
+            "Teleport to house"
+          ],
+          "target_tile": {
+            "x": 2893,
+            "y": 2725,
+            "plane": 0
+          },
+          "target_npc_or_object": "Lumdo",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "infiltrate_ape_atoll",
+          "description": "Sail from Crash Island with Lumdo to Ape Atoll and locate Garkor."
+        },
+        {
+          "stage_id": "infiltrate_ape_atoll",
+          "var_range": [
+            3,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Superantipoison(4)",
+            "Prayer potion(4)",
+            "Gold bar",
+            "Ball of wool"
+          ],
+          "target_tile": {
+            "x": 2802,
+            "y": 2762,
+            "plane": 0
+          },
+          "target_npc_or_object": "Garkor",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "craft_greegree_and_sigil",
+          "description": "Escape prison, craft M'speak amulet in Ape Atoll dungeon, and obtain Monkey talisman."
+        },
+        {
+          "stage_id": "craft_greegree_and_sigil",
+          "var_range": [
+            5,
+            6
+          ],
+          "evidence_rules": {
+            "inventory_any": [
+              "Monkey talisman",
+              "M'speak amulet",
+              "Monkey greegree"
+            ]
+          },
+          "required_items": [
+            "Monkey talisman",
+            "M'speak amulet"
+          ],
+          "target_tile": {
+            "x": 2795,
+            "y": 2790,
+            "plane": 0
+          },
+          "target_npc_or_object": "Zooknock",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_jungle_demon",
+          "description": "Have Zooknock enchant the Monkey greegree, meet Awowogei, and collect the 10th squad sigil from Garkor."
+        },
+        {
+          "stage_id": "defeat_jungle_demon",
+          "var_range": [
+            7,
+            7
+          ],
+          "evidence_rules": {
+            "inventory_has": [
+              "10th squad sigil"
+            ]
+          },
+          "required_items": [
+            "10th squad sigil",
+            "Prayer potion(4)",
+            "Cooked karambwan",
+            "Teleport to house"
+          ],
+          "target_tile": {
+            "x": 2715,
+            "y": 9160,
+            "plane": 1
+          },
+          "target_npc_or_object": "Jungle Demon",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "report_narnode_complete",
+          "description": "Equip 10th squad sigil, pray Protect from Magic, and finish the Jungle Demon."
+        },
+        {
+          "stage_id": "report_narnode_complete",
+          "var_range": [
+            8,
+            8
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2465,
+            "y": 3496,
+            "plane": 0
+          },
+          "target_npc_or_object": "King Narnode Shareen",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Return to King Narnode Shareen to finish Monkey Madness I."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Monkey talisman",
+          "10th squad sigil",
+          "M'speak amulet",
+          "Monkey greegree",
+          "Gnome royal seal",
+          "Narnode's orders"
+        ],
+        "zone_bounds": [
+          {
+            "name": "Ape Atoll Surface",
+            "min_x": 2680,
+            "max_x": 2825,
+            "min_y": 2680,
+            "max_y": 2825
+          },
+          {
+            "name": "Crash Island",
+            "min_x": 2880,
+            "max_x": 2950,
+            "min_y": 2685,
+            "max_y": 2750
+          },
+          {
+            "name": "Ape Atoll Dungeon",
+            "min_x": 2680,
+            "max_x": 2825,
+            "min_y": 9080,
+            "max_y": 9160
+          }
+        ],
+        "dialogue_keywords": [
+          "10th squad",
+          "ape atoll",
+          "awowogei",
+          "waydar",
+          "daero"
+        ]
+      }
+    },
+    {
+      "id": "priest_in_peril",
+      "name": "Priest in Peril",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 302,
+      "complete_value": 61,
+      "prereq_quests": [],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": null,
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Temple Guardian (lvl 30)."
+      },
+      "stages": [
+        {
+          "stage_id": "start_king_roald",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3222,
+            "y": 3473,
+            "plane": 0
+          },
+          "target_npc_or_object": "King Roald",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "clear_temple",
+          "description": "Speak to King Roald in Varrock Palace."
+        },
+        {
+          "stage_id": "clear_temple",
+          "var_range": [
+            1,
+            60
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Bucket",
+            "Rune essence"
+          ],
+          "target_tile": {
+            "x": 3408,
+            "y": 3488,
+            "plane": 0
+          },
+          "target_npc_or_object": "Drezel",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Bless the River Salve and deliver 50 unnoted essence to Drezel."
+        }
+      ]
+    },
+    {
+      "id": "rfd_culinaromancer",
+      "name": "Recipe for Disaster - Culinaromancer",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1850,
+      "complete_value": 10,
+      "prereq_quests": [
+        "rfd_mountain_dwarf",
+        "rfd_goblin_generals",
+        "rfd_pirate_pete",
+        "rfd_lumbridge_guide",
+        "rfd_evil_dave",
+        "rfd_skrach_uglogwee",
+        "rfd_sir_amik_varze",
+        "rfd_king_awowogei",
+        "desert_treasure_i",
+        "horror_from_the_deep"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 3,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 16,
+        "min_prayer_doses": 0,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [
+          "Ice gloves"
+        ],
+        "notes": "NO PRAYER allowed in Culinaromancer portal! Bank between bosses; unlocks Barrows Gloves."
+      },
+      "stages": [
+        {
+          "stage_id": "enter_culinaromancer_portal",
+          "var_range": [
+            3,
+            9
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ice gloves",
+            "Cooked karambwan",
+            "Monkfish"
+          ],
+          "target_tile": {
+            "x": 1863,
+            "y": 5328,
+            "plane": 0
+          },
+          "target_npc_or_object": "Portal",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Defeat Agrith-Na-Na, Flambeed, Karamel, Dessourt, Gelatinnoth Mother, and Culinaromancer for Barrows Gloves."
+        }
+      ]
+    },
+    {
+      "id": "rfd_evil_dave",
+      "name": "Recipe for Disaster - Evil Dave",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1878,
+      "complete_value": 5,
+      "prereq_quests": [
+        "rfd_start",
+        "gertrude_s_cat",
+        "shadow_of_the_storm"
+      ],
+      "prereq_skills": {
+        "cooking": 25
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Hell-rat spice deduction in Edgeville basement."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_evil_dave",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1865,
+            "y": 5323,
+            "plane": 0
+          },
+          "target_npc_or_object": "Evil Dave",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "spicy_stew_match",
+          "description": "Inspect Evil Dave and visit Doris in Edgeville."
+        },
+        {
+          "stage_id": "spicy_stew_match",
+          "var_range": [
+            1,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Stew"
+          ],
+          "target_tile": {
+            "x": 3080,
+            "y": 9889,
+            "plane": 0
+          },
+          "target_npc_or_object": "Evil Dave",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Collect 4 spice colors with cat, deduce Evil Dave's exact 1-3 dose recipe, and feed Evil Dave."
+        }
+      ]
+    },
+    {
+      "id": "rfd_goblin_generals",
+      "name": "Recipe for Disaster - Wartface & Bentnoze",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1854,
+      "complete_value": 40,
+      "prereq_quests": [
+        "rfd_start",
+        "goblin_diplomacy"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Goblin Village cellar slop."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_goblins",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1862,
+            "y": 5325,
+            "plane": 0
+          },
+          "target_npc_or_object": "General Bentnoze",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "cook_slop",
+          "description": "Inspect Wartface & Bentnoze in Lumbridge banquet hall."
+        },
+        {
+          "stage_id": "cook_slop",
+          "var_range": [
+            10,
+            35
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Charcoal",
+            "Orange",
+            "Knife",
+            "Blue dye",
+            "Fishing bait",
+            "Bucket of water",
+            "Bread",
+            "Spice"
+          ],
+          "target_tile": {
+            "x": 2960,
+            "y": 3507,
+            "plane": 0
+          },
+          "target_npc_or_object": "Goblin Cook",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Prepare Slop of Compromise with Goblin Cook and feed the generals."
+        }
+      ]
+    },
+    {
+      "id": "rfd_king_awowogei",
+      "name": "Recipe for Disaster - King Awowogei",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1914,
+      "complete_value": 50,
+      "prereq_quests": [
+        "rfd_start",
+        "monkey_madness_i"
+      ],
+      "prereq_skills": {
+        "agility": 48,
+        "cooking": 70
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 6,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": true,
+        "required_gear": [
+          "M'speak amulet",
+          "Monkey greegree"
+        ],
+        "notes": "Ape Atoll stealth & Zombie/Ninja greegree snake stuffing."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_awowogei",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1865,
+            "y": 5333,
+            "plane": 0
+          },
+          "target_npc_or_object": "King Awowogei",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "cook_stuffed_snake",
+          "description": "Inspect King Awowogei and consult the Three Wise Monkeys on Ape Atoll."
+        },
+        {
+          "stage_id": "cook_stuffed_snake",
+          "var_range": [
+            10,
+            45
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "M'speak amulet",
+            "Monkey greegree",
+            "Pestle and mortar",
+            "Knife"
+          ],
+          "target_tile": {
+            "x": 2800,
+            "y": 2765,
+            "plane": 0
+          },
+          "target_npc_or_object": "Awowogei",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Gather red banana & tchiki nuts, stuff snake, cook in Ape Atoll temple, and free Awowogei."
+        }
+      ]
+    },
+    {
+      "id": "rfd_lumbridge_guide",
+      "name": "Recipe for Disaster - Lumbridge Guide",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1896,
+      "complete_value": 5,
+      "prereq_quests": [
+        "rfd_start",
+        "big_chompy_bird_hunting",
+        "biohazard",
+        "demon_slayer",
+        "murder_mystery",
+        "nature_spirit",
+        "witch_s_house"
+      ],
+      "prereq_skills": {
+        "cooking": 40
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Wizards' Tower trivia & Cake of Guidance."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_guide",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1865,
+            "y": 5325,
+            "plane": 0
+          },
+          "target_npc_or_object": "Lumbridge Guide",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "enchant_and_bake_cake",
+          "description": "Inspect Lumbridge Guide and speak with Wizard Traiborn."
+        },
+        {
+          "stage_id": "enchant_and_bake_cake",
+          "var_range": [
+            1,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Egg",
+            "Pot of flour",
+            "Bucket of milk",
+            "Cake tin"
+          ],
+          "target_tile": {
+            "x": 3113,
+            "y": 3162,
+            "plane": 1
+          },
+          "target_npc_or_object": "Traiborn",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Answer Traiborn's 3 trivia questions, bake Cake of Guidance, and feed Lumbridge Guide."
+        }
+      ]
+    },
+    {
+      "id": "rfd_mountain_dwarf",
+      "name": "Recipe for Disaster - Mountain Dwarf",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1852,
+      "complete_value": 60,
+      "prereq_quests": [
+        "rfd_start",
+        "fishing_contest"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Icefiends on Ice Mountain; Dwarven rock cake."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_dwarf",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1862,
+            "y": 5323,
+            "plane": 0
+          },
+          "target_npc_or_object": "Mountain Dwarf",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "make_rock_cake",
+          "description": "Inspect the frozen Mountain Dwarf in Lumbridge dining room."
+        },
+        {
+          "stage_id": "make_rock_cake",
+          "var_range": [
+            10,
+            50
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Asgarnian ale",
+            "Bucket of milk",
+            "Pot of flour",
+            "Egg",
+            "Bowl of water",
+            "Ice gloves"
+          ],
+          "target_tile": {
+            "x": 2865,
+            "y": 9876,
+            "plane": 0
+          },
+          "target_npc_or_object": "Old Dwarf",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Buy Dwarven rock cake recipe, cool cake with Ice gloves/icefiend, and feed Mountain Dwarf."
+        }
+      ]
+    },
+    {
+      "id": "rfd_pirate_pete",
+      "name": "Recipe for Disaster - Pirate Pete",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1895,
+      "complete_value": 110,
+      "prereq_quests": [
+        "rfd_start"
+      ],
+      "prereq_skills": {
+        "cooking": 31
+      },
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": null,
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Underwater Mogre camp; diving apparatus + fishbowl helmet."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_pirate_pete",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1864,
+            "y": 5323,
+            "plane": 0
+          },
+          "target_npc_or_object": "Pirate Pete",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "cook_fishcake",
+          "description": "Inspect Pirate Pete and get Murphy's diving gear."
+        },
+        {
+          "stage_id": "cook_fishcake",
+          "var_range": [
+            10,
+            100
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Raw cod",
+            "Bread",
+            "Knife",
+            "Pestle and mortar",
+            "Fishbowl helmet",
+            "Diving apparatus"
+          ],
+          "target_tile": {
+            "x": 2977,
+            "y": 9515,
+            "plane": 1
+          },
+          "target_npc_or_object": "Mudskipper",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Collect kelp & crab meat underwater, cook Fishcake, and free Pirate Pete."
+        }
+      ]
+    },
+    {
+      "id": "rfd_sir_amik_varze",
+      "name": "Recipe for Disaster - Sir Amik Varze",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1910,
+      "complete_value": 20,
+      "prereq_quests": [
+        "rfd_start",
+        "lost_city",
+        "legends_quest_started"
+      ],
+      "prereq_skills": {},
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Magic",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [
+          "Anti-dragon shield",
+          "Ice gloves"
+        ],
+        "notes": "Evil Chicken & Black Dragon in Zanaris."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_sir_amik",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1865,
+            "y": 5331,
+            "plane": 0
+          },
+          "target_npc_or_object": "Sir Amik Varze",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "make_creme_brulee",
+          "description": "Inspect Sir Amik Varze and speak to the Wise Old Man."
+        },
+        {
+          "stage_id": "make_creme_brulee",
+          "var_range": [
+            5,
+            19
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Anti-dragon shield",
+            "Ice gloves",
+            "Dramen staff",
+            "Pot of cream",
+            "Sweetcorn"
+          ],
+          "target_tile": {
+            "x": 2455,
+            "y": 4395,
+            "plane": 0
+          },
+          "target_npc_or_object": "Evil Chicken",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Collect Evil Chicken egg & Dragon token, prepare Creme Brulee Supreme, and free Sir Amik Varze."
+        }
+      ]
+    },
+    {
+      "id": "rfd_skrach_uglogwee",
+      "name": "Recipe for Disaster - Skrach Uglogwee",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1904,
+      "complete_value": 170,
+      "prereq_quests": [
+        "rfd_start",
+        "big_chompy_bird_hunting"
+      ],
+      "prereq_skills": {
+        "cooking": 41,
+        "firemaking": 20
+      },
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": null,
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Feldip Hills Jubbly bird hunting."
+      },
+      "stages": [
+        {
+          "stage_id": "inspect_skrach",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 1864,
+            "y": 5329,
+            "plane": 0
+          },
+          "target_npc_or_object": "Skrach Uglogwee",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "hunt_and_roast_jubbly",
+          "description": "Inspect Skrach Uglogwee and talk to Rantz."
+        },
+        {
+          "stage_id": "hunt_and_roast_jubbly",
+          "var_range": [
+            10,
+            160
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Ogre bellows",
+            "Ogre bow",
+            "Ogre arrow",
+            "Iron spit",
+            "Logs",
+            "Tinderbox"
+          ],
+          "target_tile": {
+            "x": 2630,
+            "y": 2984,
+            "plane": 0
+          },
+          "target_npc_or_object": "Rantz",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Build ogre boat, catch Jubbly bird, roast on spit, and free Skrach Uglogwee."
+        }
+      ]
+    },
+    {
+      "id": "rfd_start",
+      "name": "Recipe for Disaster - Another Cook's Quest",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1850,
+      "complete_value": 3,
+      "prereq_quests": [
+        "cook_s_assistant"
+      ],
+      "prereq_skills": {
+        "cooking": 10
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Lumbridge Castle kitchen intro."
+      },
+      "stages": [
+        {
+          "stage_id": "start_cook",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Eye of newt",
+            "Greenman's ale",
+            "Rotten tomato",
+            "Fruit blast",
+            "Ashes"
+          ],
+          "target_tile": {
+            "x": 3208,
+            "y": 3214,
+            "plane": 0
+          },
+          "target_npc_or_object": "Cook",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "enter_banquet",
+          "description": "Bring Dirty blast ingredients to the Lumbridge Cook."
+        },
+        {
+          "stage_id": "enter_banquet",
+          "var_range": [
+            1,
+            2
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 3212,
+            "y": 3221,
+            "plane": 0
+          },
+          "target_npc_or_object": "Door",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Enter the Lumbridge banquet hall to unlock all 8 RFD subquests."
+        }
+      ]
+    },
+    {
+      "id": "shadow_of_the_storm",
+      "name": "Shadow of the Storm",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 1372,
+      "complete_value": 125,
+      "prereq_quests": [
+        "the_golem",
+        "demon_slayer"
+      ],
+      "prereq_skills": {
+        "crafting": 30
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [
+          "Darklight"
+        ],
+        "notes": "Agrith-Naar (lvl 100); final blow must use Darklight. Reward: 10k XP lamp -> Ranged."
+      },
+      "stages": [
+        {
+          "stage_id": "start_father_reen",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Silverlight"
+          ],
+          "target_tile": {
+            "x": 3270,
+            "y": 3159,
+            "plane": 0
+          },
+          "target_npc_or_object": "Father Reen",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "dye_silverlight_and_join_cult",
+          "description": "Meet Father Reen outside Al Kharid bank."
+        },
+        {
+          "stage_id": "dye_silverlight_and_join_cult",
+          "var_range": [
+            10,
+            80
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Silverlight",
+            "Black mushroom ink"
+          ],
+          "target_tile": {
+            "x": 3485,
+            "y": 3090,
+            "plane": 0
+          },
+          "target_npc_or_object": "Evil Dave",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_agrith_naar",
+          "description": "Wear 3 black clothing pieces, dye Silverlight black, infiltrate Denath's cult, and summon Agrith-Naar."
+        },
+        {
+          "stage_id": "defeat_agrith_naar",
+          "var_range": [
+            90,
+            120
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Darklight",
+            "Prayer potion(4)",
+            "Monkfish"
+          ],
+          "target_tile": {
+            "x": 2720,
+            "y": 4908,
+            "plane": 0
+          },
+          "target_npc_or_object": "Agrith-Naar",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Defeat Agrith-Naar using Darklight for the final blow and claim 10,000 XP lamp (put on Ranged)."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Darklight",
+          "Silverlight (dyed)",
+          "Demonic sigil"
+        ]
+      }
+    },
+    {
+      "id": "the_dig_site",
+      "name": "The Dig Site",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 131,
+      "complete_value": 9,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "agility": 10,
+        "herblore": 10,
+        "thieving": 25
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Exam Centre & Digsite excavations."
+      },
+      "stages": [
+        {
+          "stage_id": "start_examiner",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3362,
+            "y": 3341,
+            "plane": 0
+          },
+          "target_npc_or_object": "Examiner",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "complete_exams_and_altar",
+          "description": "Begin Earth Sciences exams at the Digsite Exam Centre."
+        },
+        {
+          "stage_id": "complete_exams_and_altar",
+          "var_range": [
+            1,
+            8
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Trowel",
+            "Specimen brush",
+            "Rope"
+          ],
+          "target_tile": {
+            "x": 3370,
+            "y": 3426,
+            "plane": 0
+          },
+          "target_npc_or_object": "Archaeological expert",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Pass all 3 exams, create explosive compound, and uncover the Zaros altar."
+        }
+      ]
+    },
+    {
+      "id": "the_feud",
+      "name": "The Feud",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 334,
+      "complete_value": 28,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "thieving": 30
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Tough Guy (lvl 75) & Bandit Champion (lvl 70) in Pollnivneach."
+      },
+      "stages": [
+        {
+          "stage_id": "start_ali_morrisane",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Coins"
+          ],
+          "target_tile": {
+            "x": 3304,
+            "y": 3211,
+            "plane": 0
+          },
+          "target_npc_or_object": "Ali Morrisane",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "pollnivneach_investigation",
+          "description": "Talk to Ali Morrisane in Al Kharid and take the magic carpet to Pollnivneach."
+        },
+        {
+          "stage_id": "pollnivneach_investigation",
+          "var_range": [
+            1,
+            18
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Coins",
+            "Gloves"
+          ],
+          "target_tile": {
+            "x": 3359,
+            "y": 2972,
+            "plane": 0
+          },
+          "target_npc_or_object": "Ali the Barman",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_gang_champions",
+          "description": "Buy Desert disguise, rescue Ali the Operator, and frame the Menaphites/Bandits."
+        },
+        {
+          "stage_id": "defeat_gang_champions",
+          "var_range": [
+            19,
+            27
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Prayer potion(4)",
+            "Monkfish"
+          ],
+          "target_tile": {
+            "x": 3358,
+            "y": 2997,
+            "plane": 0
+          },
+          "target_npc_or_object": "Menaphite Leader",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Defeat Tough Guy and Bandit Champion, then report to Ali the Mayor and Ali Morrisane."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Desert disguise",
+          "Blackjack",
+          "Hot sauce",
+          "Red hot sauce"
+        ]
+      }
+    },
+    {
+      "id": "the_golem",
+      "name": "The Golem",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 346,
+      "complete_value": 10,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "crafting": 20,
+        "thieving": 25
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Desert heatwaterskins for Uzer ruins."
+      },
+      "stages": [
+        {
+          "stage_id": "start_damaged_golem",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Soft clay"
+          ],
+          "target_tile": {
+            "x": 3485,
+            "y": 3088,
+            "plane": 0
+          },
+          "target_npc_or_object": "Clay golem",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "program_golem",
+          "description": "Repair the clay golem in the Ruins of Uzer."
+        },
+        {
+          "stage_id": "program_golem",
+          "var_range": [
+            1,
+            9
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Chisel",
+            "Papyrus",
+            "Phoenix feather"
+          ],
+          "target_tile": {
+            "x": 3485,
+            "y": 3088,
+            "plane": 0
+          },
+          "target_npc_or_object": "Clay golem",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Retrieve statuette from Varrock Museum, open portal, and program the golem."
+        }
+      ]
+    },
+    {
+      "id": "the_grand_tree",
+      "name": "The Grand Tree",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 150,
+      "complete_value": 160,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "agility": 25
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Black Demon (lvl 172) safespot/Protect Melee under Grand Tree."
+      },
+      "stages": [
+        {
+          "stage_id": "start_king_narnode",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2465,
+            "y": 3496,
+            "plane": 0
+          },
+          "target_npc_or_object": "King Narnode Shareen",
+          "dialogue_options": [
+            "You seem worried, what's up?",
+            "I'd be happy to help!"
+          ],
+          "puzzle_solver": null,
+          "next_stage_id": "investigate_glough",
+          "description": "Start The Grand Tree with King Narnode Shareen."
+        },
+        {
+          "stage_id": "investigate_glough",
+          "var_range": [
+            10,
+            140
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2476,
+            "y": 3463,
+            "plane": 1
+          },
+          "target_npc_or_object": "Glough",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "defeat_black_demon",
+          "description": "Investigate Hazelmere, Karamja Shipyard, and Glough's home."
+        },
+        {
+          "stage_id": "defeat_black_demon",
+          "var_range": [
+            150,
+            155
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2480,
+            "y": 9865,
+            "plane": 0
+          },
+          "target_npc_or_object": "Black demon",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Defeat the Black Demon beneath the Grand Tree and obtain the Daconia rock."
+        }
+      ]
+    },
+    {
+      "id": "the_lost_tribe",
+      "name": "The Lost Tribe",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 532,
+      "complete_value": 11,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "agility": 13,
+        "mining": 17,
+        "thieving": 13
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Non-combat quest in Lumbridge & Dorgesh-Kaan mines."
+      },
+      "stages": [
+        {
+          "stage_id": "start_sigmund",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 3210,
+            "y": 3220,
+            "plane": 1
+          },
+          "target_npc_or_object": "Sigmund",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "peace_treaty",
+          "description": "Investigate the Lumbridge cellar hole for Sigmund and Duke Horacio."
+        },
+        {
+          "stage_id": "peace_treaty",
+          "var_range": [
+            1,
+            10
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Pickaxe",
+            "Light source"
+          ],
+          "target_tile": {
+            "x": 3316,
+            "y": 9613,
+            "plane": 0
+          },
+          "target_npc_or_object": "Mistag",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Locate the Dorgeshuun mines, meet Mistag, and broker peace with Duke Horacio."
+        }
+      ]
+    },
+    {
+      "id": "tower_of_life",
+      "name": "Tower of Life",
+      "kind": "quest",
+      "var_type": "varbit",
+      "var_id": 3337,
+      "complete_value": 18,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "construction": 10
+      },
+      "encounter_contract": {
+        "danger_tier": 0,
+        "requires_pre_edge_admission": false,
+        "overhead_prayer": null,
+        "min_food_count": 0,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Non-combat construction/puzzle quest south of East Ardougne."
+      },
+      "stages": [
+        {
+          "stage_id": "start_effigy",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [
+            "Beer",
+            "Hammer",
+            "Saw"
+          ],
+          "target_tile": {
+            "x": 2637,
+            "y": 3218,
+            "plane": 0
+          },
+          "target_npc_or_object": "Effigy",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "acquire_builder_outfit",
+          "description": "Speak to Effigy outside the Tower of Life."
+        },
+        {
+          "stage_id": "acquire_builder_outfit",
+          "var_range": [
+            2,
+            4
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Beer",
+            "Hammer",
+            "Saw"
+          ],
+          "target_tile": {
+            "x": 2644,
+            "y": 3222,
+            "plane": 0
+          },
+          "target_npc_or_object": "Bonafido",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "repair_tower_machines",
+          "description": "Collect full Builder's outfit from the workers and pass Bonafido's inspection."
+        },
+        {
+          "stage_id": "repair_tower_machines",
+          "var_range": [
+            6,
+            7
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Hammer",
+            "Saw"
+          ],
+          "target_tile": {
+            "x": 2649,
+            "y": 3220,
+            "plane": 1
+          },
+          "target_npc_or_object": "Broken pipe machine",
+          "dialogue_options": [],
+          "puzzle_solver": "tower_of_life_pipes",
+          "next_stage_id": "homunculus_cutscene_and_dungeon",
+          "description": "Repair Pipe Machine (deterministic BFS solver), Pressure Machine, and Magical Cage."
+        },
+        {
+          "stage_id": "homunculus_cutscene_and_dungeon",
+          "var_range": [
+            8,
+            16
+          ],
+          "evidence_rules": {},
+          "required_items": [],
+          "target_tile": {
+            "x": 2649,
+            "y": 3218,
+            "plane": 2
+          },
+          "target_npc_or_object": "Homunculus",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Trigger creation cutscene, speak with Homunculus in the cellar, convince alchemists, and finish."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Hard hat",
+          "Builder's shirt",
+          "Builder's trousers",
+          "Builder's boots"
+        ]
+      }
+    },
+    {
+      "id": "varrock_hard_diary",
+      "name": "Varrock Hard Diary",
+      "kind": "diary",
+      "var_type": "varbit",
+      "var_id": 4481,
+      "complete_value": 1,
+      "prereq_quests": [
+        "desert_treasure_i",
+        "fairytale_ii_cure_a_queen"
+      ],
+      "prereq_skills": {
+        "agility": 51,
+        "construction": 50,
+        "farming": 68,
+        "firemaking": 60,
+        "hunter": 66,
+        "magic": 54,
+        "prayer": 52,
+        "ranged": 40,
+        "thieving": 53,
+        "woodcutting": 60
+      },
+      "encounter_contract": {
+        "danger_tier": 1,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": null,
+        "min_food_count": 4,
+        "min_prayer_doses": 0,
+        "escape_tab_required": false,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Unlocks Varrock armour 3 (60 daily battlestaves + Edgeville furnace bonus)."
+      },
+      "stages": [
+        {
+          "stage_id": "complete_varrock_hard_tasks",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Yew logs",
+            "Tinderbox",
+            "Axe",
+            "Waka canoe",
+            "Law rune",
+            "Fire rune"
+          ],
+          "target_tile": {
+            "x": 3225,
+            "y": 3415,
+            "plane": 0
+          },
+          "target_npc_or_object": "Toby",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Finish all 10 Varrock Hard tasks (Edgeville pipe, Yew tree chop/burn, Waka canoe, Paddewwa teleport, 153 Kudos, etc.) and claim Varrock armour 3."
+        }
+      ]
+    },
+    {
+      "id": "watchtower",
+      "name": "Watchtower",
+      "kind": "quest",
+      "var_type": "varp",
+      "var_id": 212,
+      "complete_value": 13,
+      "prereq_quests": [],
+      "prereq_skills": {
+        "agility": 25,
+        "herblore": 14,
+        "magic": 15,
+        "mining": 40,
+        "thieving": 15
+      },
+      "encounter_contract": {
+        "danger_tier": 2,
+        "requires_pre_edge_admission": true,
+        "overhead_prayer": "Protect from Melee",
+        "min_food_count": 8,
+        "min_prayer_doses": 4,
+        "escape_tab_required": true,
+        "antipoison_required": false,
+        "required_gear": [],
+        "notes": "Ogre Enclave Blue Dragons & Ogre Shamans; unlocks Watchtower Teleport."
+      },
+      "stages": [
+        {
+          "stage_id": "start_watchtower_wizard",
+          "var_range": [
+            0,
+            0
+          ],
+          "evidence_rules": {
+            "quest_state_is": "NOT_STARTED"
+          },
+          "required_items": [],
+          "target_tile": {
+            "x": 2544,
+            "y": 3113,
+            "plane": 2
+          },
+          "target_npc_or_object": "Watchtower Wizard",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "collect_relics_and_enter_gutanoth",
+          "description": "Speak to Watchtower Wizard north of Yanille."
+        },
+        {
+          "stage_id": "collect_relics_and_enter_gutanoth",
+          "var_range": [
+            1,
+            5
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Gold bar",
+            "Dragon bones",
+            "Rope",
+            "Pickaxe",
+            "Light source"
+          ],
+          "target_tile": {
+            "x": 2505,
+            "y": 3063,
+            "plane": 0
+          },
+          "target_npc_or_object": "City guard",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "skavid_caves_and_four_crystals",
+          "description": "Collect the 4 relics around Yanille and gain entry to Gu'Tanoth."
+        },
+        {
+          "stage_id": "skavid_caves_and_four_crystals",
+          "var_range": [
+            6,
+            12
+          ],
+          "evidence_rules": {},
+          "required_items": [
+            "Skavid map",
+            "Light source",
+            "Nightshade",
+            "Jangerberries",
+            "Guam leaf",
+            "Vial of water"
+          ],
+          "target_tile": {
+            "x": 2544,
+            "y": 3113,
+            "plane": 2
+          },
+          "target_npc_or_object": "Watchtower Wizard",
+          "dialogue_options": [],
+          "puzzle_solver": null,
+          "next_stage_id": "COMPLETE",
+          "description": "Learn Skavid language, gather all 4 power crystals (Rock Cake, Skavid, Enclave, Shaman), and restore the Watchtower."
+        }
+      ],
+      "in_progress_evidence": {
+        "inventory_any": [
+          "Skavid map",
+          "Nightshade",
+          "Crystal",
+          "Ogre relic"
+        ]
+      }
+    }
+  ]
+}

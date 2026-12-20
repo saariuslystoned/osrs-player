@@ -1,0 +1,31 @@
+# Runtime player checkpoints & session artifacts
+CHECKPOINT.md
+prayer-shopping-run.json
+.codex/
+runs/
+traces/
+*.jsonl
+*.log
+
+# Python & Node caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Secrets, credentials & local env (NEVER commit)
+.env
+.env.*
+*token*
+*secret*
+*.pem
+*.key
+*.p12
+*.cookies

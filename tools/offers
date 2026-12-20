@@ -1,0 +1,62 @@
+"""Summarize one continuous same-account GE observer trace. Amounts cover observed offers only."""
+import argparse
+import json
+from pathlib import Path
+
+BUY = {"BUYING", "BOUGHT", "CANCELLED_BUY"}
+SELL = {"SELLING", "SOLD", "CANCELLED_SELL"}
+
+
+def summarize(events):
+    slots = {}
+    last_time = {}
+    issues = set()
+    paid = 0
+    receipts = 0
+    for event in events:
+        if event.get("event") != "ge_offer_changed":
+            continue
+        slot, stamp, state = event["slot"], event["ts_ms"], event["state"]
+        if stamp < last_time.get(slot, stamp):
+            issues.add("out-of-order receipt")
+            continue
+        last_time[slot] = stamp
+        receipts += 1
+        old = slots.get(slot)
+        if state == "EMPTY":
+            slots[slot] = None
+            continue
+        if state not in BUY | SELL:
+            raise ValueError(f"Unknown offer state {state}")
+        identity = (state in BUY, event["item_id"], event["total_quantity"], event["price"])
+        filled, spent = event["quantity_sold"], event["spent"]
+        if not 0 <= filled <= identity[2] or spent < 0 or identity[3] < 0:
+            raise ValueError("Invalid cumulative GE receipt")
+        if slot not in slots and filled:
+            issues.add("first observation includes earlier fills")
+        previous_spent = 0
+        if old:
+            if old["identity"] == identity:
+                if filled < old["filled"] or spent < old["spent"]:
+                    issues.add("slot reset without empty receipt")
+                else:
+                    previous_spent = old["spent"]
+            else:
+                issues.add("slot reused without empty receipt")
+        if state in BUY:
+            paid += spent - previous_spent
+        slots[slot] = dict(identity=identity, filled=filled, spent=spent, state=state)
+    reserved = sum((s["identity"][2] - s["filled"]) * s["identity"][3]
+                   for s in slots.values() if s and s["state"] == "BUYING")
+    return dict(receipts=receipts, observed_buy_fills_gp=paid if receipts else None,
+                last_seen_open_buy_gp=reserved if receipts else None,
+                observed_budget_used_gp=paid + reserved if receipts else None,
+                coverage="observed offers only", issues=sorted(issues))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path)
+    args = parser.parse_args()
+    with args.trace.open() as stream:
+        print(json.dumps(summarize(json.loads(line) for line in stream if line.strip()), indent=2))
