@@ -19,7 +19,24 @@ Live Old School RuneScape (OSRS) player actuator, survival guard, session superv
   - `decision_judge.py`: Tier-1 fail-closed ambiguity/recovery judge routed via `external-judge-cli` (no raw API keys in player env).
   - `combat_guard.py`: `<250ms` 24/7 survival daemon (HP eat, lowest-dose Prayer potion sip, T3++ Quick-Prayer policy with fail-closed `varbit 4102 == 0` guard).
   - `session_supervisor.py` + `com.smoky.osrs-session-supervisor.plist.example`: Single-host `~18h/24h` unpredictable 5-block session supervisor enforcing the 5h00m drain cap, 8-tick safe logout, and single-attempt zero-keystroke `#16` resume.
-- **`.agents/skills/osrs-play/SKILL.md`**, **`AGENTS.md`**, **`ROADMAP.md`**, **`SHOPPING.md`**, **`COACH_SYNC.md`**, **`playbooks/`**: Compact player instructions, progression roadmap, GE manifest, and on-demand playbooks.
+- **`.agents/skills/osrs-play/SKILL.md`**, **`AGENTS.md`**, **`ROADMAP.md`**, **`SHOPPING.md`**, **`playbooks/`**: Compact player instructions, progression roadmap, GE manifest, and on-demand playbooks.
+- **`tools/contribute_dataset.py` & `tools/validate_shard.py`**: Privacy-first local scrubber, zero-leak validator, and 1-command Hugging Face PR contributor CLI.
+
+## Open Dataset & Community Contributions (`182,676` Turns)
+
+We maintain an open, Apache-2.0 action-selection & DPO trajectory corpus on Hugging Face: **[`freesilicon/osrs-agent-corpus`](https://huggingface.co/datasets/freesilicon/osrs-agent-corpus)** (`v8` modern runner/shortlist grammar + `v7` historical turns).
+
+Contribute anonymized `osrs-player` sessions or zero-ban-risk [`osrs-twin`](https://github.com/saariuslystoned/osrs-twin) synthetic rollouts in one command (strips `--redact-name`, paths, IPs, emails, worlds, and wall-clock dates locally before upload):
+
+```bash
+pip install pyarrow huggingface_hub
+python3 tools/contribute_dataset.py \
+  --input ~/.osrs-player/daemon_dpo.jsonl \
+  --handle your_handle \
+  --engine osrs-player \
+  --redact-name YourRSN \
+  --push-pr
+```
 
 ## Verification
 
